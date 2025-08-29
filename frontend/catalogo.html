@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Empresas - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-star"></i> Tem de Tudo</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Início</a>
+                <a href="catalogo.html" class="active">Catálogo</a>
+                <a href="#" onclick="showLogin()">Login</a>
+                <a href="#" onclick="showCadastro()">Cadastrar</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h2>Encontre as Melhores Empresas</h2>
+                <p>Descubra estabelecimentos incríveis perto de você</p>
+                
+                <!-- Barra de Busca -->
+                <div class="search-bar" style="max-width: 800px; margin: 2rem auto;">
+                    <input type="text" id="searchInput" placeholder="Buscar empresas, categorias..." style="flex: 2;">
+                    <select id="categoryFilter" style="flex: 1;">
+                        <option value="">Todas categorias</option>
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="varejo">Varejo</option>
+                        <option value="servicos">Serviços</option>
+                        <option value="saude">Saúde</option>
+                        <option value="educacao">Educação</option>
+                        <option value="beleza">Beleza</option>
+                        <option value="entretenimento">Entretenimento</option>
+                    </select>
+                    <select id="cityFilter" style="flex: 1;">
+                        <option value="">Todas cidades</option>
+                        <!-- Cidades serão carregadas via JS -->
+                    </select>
+                    <button class="btn btn-primary" onclick="searchCompanies()">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtros Avançados -->
+        <section class="features" style="background: #f8f9fa; padding: 2rem 0;">
+            <div class="container">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>Ordenar por:</label>
+                        <select id="sortFilter" onchange="searchCompanies()">
+                            <option value="relevancia">Relevância</option>
+                            <option value="nota">Melhor Avaliação</option>
+                            <option value="proximo">Mais Próximo</option>
+                            <option value="entrega">Menor Tempo de Entrega</option>
+                            <option value="taxa">Menor Taxa de Entrega</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Aberto agora:</label>
+                        <input type="checkbox" id="openNowFilter" onchange="searchCompanies()">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Entrega grátis:</label>
+                        <input type="checkbox" id="freeDeliveryFilter" onchange="searchCompanies()">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Com desconto:</label>
+                        <input type="checkbox" id="discountFilter" onchange="searchCompanies()">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resultados -->
+        <section class="features">
+            <div class="container">
+                <div id="loading" class="loading" style="display: none; margin: 2rem auto; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                    <p>Carregando empresas...</p>
+                </div>
+
+                <div id="resultsInfo" style="margin-bottom: 2rem; text-align: center;">
+                    <h3 id="resultsCount">0 empresas encontradas</h3>
+                </div>
+
+                <div id="companiesGrid" class="features-grid">
+                    <!-- Empresas serão carregadas aqui via JavaScript -->
+                </div>
+
+                <div id="pagination" style="text-align: center; margin-top: 3rem; display: none;">
+                    <button class="btn btn-secondary" onclick="loadMoreCompanies()">
+                        <i class="fas fa-plus"></i> Carregar Mais
+                    </button>
+                </div>
+
+                <div id="noResults" style="text-align: center; display: none;">
+                    <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                    <h3>Nenhuma empresa encontrada</h3>
+                    <p>Tente ajustar os filtros de busca</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Detalhes da Empresa -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <span class="close" onclick="closeModal('companyModal')">&times;</span>
+            <div id="companyDetails">
+                <!-- Detalhes da empresa serão carregados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/catalogo.js"></script>
+</body>
+</html>
