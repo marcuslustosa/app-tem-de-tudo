@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Empresa - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!--#include file="includes/header.html" -->
+
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <h2>Dashboard da Empresa</h2>
+                <p>Gerencie suas vendas, clientes e QR Code</p>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h4>Vendas Hoje</h4>
+                        <p>R$ <span id="vendasHoje">0.00</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-calendar-week"></i>
+                        <h4>Vendas na Semana</h4>
+                        <p>R$ <span id="vendasSemana">0.00</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h4>Clientes Ativos</h4>
+                        <p><span id="clientesAtivos">0</span> clientes</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-star"></i>
+                        <h4>Avaliação Média</h4>
+                        <p><span id="avaliacaoMedia">0.0</span> estrelas</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h3>QR Code para Pagamentos</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-qrcode"></i>
+                        <h4>Seu QR Code</h4>
+                        <p>Clique para visualizar e baixar</p>
+                        <button class="btn btn-primary" onclick="mostrarQRCode()">Ver QR Code</button>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Relatórios</h4>
+                        <p>Acompanhe suas vendas</p>
+                        <button class="btn btn-secondary" onclick="verRelatorios()">Ver Relatórios</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal do QR Code -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('qrModal')">&times;</span>
+            <h2>Seu QR Code</h2>
+            <img src="https://via.placeholder.com/300x300?text=QR+Code" alt="QR Code da Empresa" style="max-width: 100%; height: auto;" />
+            <button class="btn btn-primary" onclick="baixarQRCode()">Baixar QR Code</button>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function mostrarQRCode() {
+            document.getElementById('qrModal').style.display = 'block';
+        }
+
+        function fecharModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function baixarQRCode() {
+            alert('QR Code baixado com sucesso!');
+        }
+
+        function verRelatorios() {
+            alert('Funcionalidade de relatórios em desenvolvimento.');
+        }
+
+        // Carregar dados da empresa
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulação de dados
+            document.getElementById('vendasHoje').textContent = '245.50';
+            document.getElementById('vendasSemana').textContent = '1250.00';
+            document.getElementById('clientesAtivos').textContent = '89';
+            document.getElementById('avaliacaoMedia').textContent = '4.8';
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

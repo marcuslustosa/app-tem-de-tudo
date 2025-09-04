@@ -5,12 +5,12 @@ const validator = require('validator');
 // Gerar token JWT
 const generateToken = (user) => {
     return jwt.sign(
-        { 
-            id: user.id, 
-            email: user.email, 
-            tipo: user.tipo 
+        {
+            id: user.id,
+            email: user.email,
+            tipo: user.tipo
         },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'temdetudo_jwt_secret_2024',
         { expiresIn: process.env.JWT_EXPIRE || '7d' }
     );
 };

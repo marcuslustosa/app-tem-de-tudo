@@ -1,8 +1,24 @@
 const { Sequelize } = require('sequelize');
 const dotenv = require('dotenv');
+const path = require('path');
 
 dotenv.config();
 
+// Usar SQLite temporariamente para desenvolvimento
+const sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: path.join(__dirname, '../../database.sqlite'),
+    logging: process.env.NODE_ENV === 'development' ? console.log : false,
+    pool: {
+        max: 10,
+        min: 0,
+        acquire: 30000,
+        idle: 10000
+    }
+});
+
+// Para usar MySQL quando disponível, descomente o código abaixo e comente o acima:
+/*
 const sequelize = new Sequelize(
     process.env.DB_NAME || 'temdetudo',
     process.env.DB_USER || 'root',
@@ -20,6 +36,7 @@ const sequelize = new Sequelize(
         }
     }
 );
+*/
 
 // Testar conexão
 const testConnection = async () => {

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perfil da Empresa - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!--#include file="includes/header.html" -->
+
+    <main class="main" style="max-width: 900px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Perfil da Empresa</h2>
+        <section class="company-info">
+            <p><strong>Nome:</strong> <span id="nome"></span></p>
+            <p><strong>E-mail:</strong> <span id="email"></span></p>
+            <p><strong>Categoria:</strong> <span id="categoria"></span></p>
+            <p><strong>Endereço:</strong> <span id="endereco"></span></p>
+            <p><strong>Telefone:</strong> <span id="telefone"></span></p>
+            <p><strong>Descrição:</strong> <span id="descricao"></span></p>
+        </section>
+
+        <section class="qr-code" style="text-align:center; margin: 2rem 0;">
+            <h3>QR Code para Fidelidade</h3>
+            <img id="qrcode-img" src="" alt="QR Code" style="max-width: 300px; border: 1px solid #ccc; border-radius: 10px;" />
+        </section>
+
+        <section class="photos" style="margin-top: 2rem;">
+            <h3>Fotos da Empresa</h3>
+            <div id="photos-container" style="display:flex; gap: 1rem; flex-wrap: wrap;"></div>
+        </section>
+
+        <section class="edit-profile" style="margin-top: 3rem;">
+            <h3>Editar Perfil</h3>
+            <form id="editCompanyForm" novalidate>
+                <div class="form-group">
+                    <label for="telefone">Telefone</label>
+                    <input type="tel" id="telefoneInput" name="telefone" maxlength="20" />
+                </div>
+                <div class="form-group">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricaoInput" name="descricao" rows="4" maxlength="1000"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        async function fetchCompanyProfile() {
+            try {
+                const response = await fetch('/api/companies/me', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const company = data.data;
+                    document.getElementById('nome').textContent = company.nome;
+                    document.getElementById('email').textContent = company.email;
+                    document.getElementById('categoria').textContent = company.categoria;
+                    document.getElementById('endereco').textContent = company.endereco;
+                    document.getElementById('telefone').textContent = company.telefone || '-';
+                    document.getElementById('descricao').textContent = company.descricao || '-';
+                    if (company.qrcode_base64) {
+                        document.getElementById('qrcode-img').src = company.qrcode_base64;
+                    }
+                    const photosContainer = document.getElementById('photos-container');
+                    photosContainer.innerHTML = '';
+                    if (company.fotos && company.fotos.length > 0) {
+                        company.fotos.forEach(photoUrl => {
+                            const img = document.createElement('img');
+                            img.src = photoUrl;
+                            img.alt = 'Foto da empresa';
+                            img.style.maxWidth = '150px';
+                            img.style.borderRadius = '10px';
+                            photosContainer.appendChild(img);
+                        });
+                    } else {
+                        photosContainer.textContent = 'Nenhuma foto disponível.';
+                    }
+                    // Preencher formulário de edição
+                    document.getElementById('telefoneInput').value = company.telefone || '';
+                    document.getElementById('descricaoInput').value = company.descricao || '';
+                } else {
+                    alert('Erro ao carregar perfil: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao carregar perfil.');
+                console.error(error);
+            }
+        }
+
+        document.getElementById('editCompanyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const telefone = document.getElementById('telefoneInput').value.trim();
+            const descricao = document.getElementById('descricaoInput').value.trim();
+
+            try {
+                const response = await fetch('/api/companies/me', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ telefone, descricao })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Perfil atualizado com sucesso!');
+                    fetchCompanyProfile();
+                } else {
+                    alert('Erro ao atualizar perfil: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao atualizar perfil.');
+                console.error(error);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCompanyProfile();
+        });
+    </script>
+</body>
+</html>

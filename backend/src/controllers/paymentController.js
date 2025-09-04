@@ -1,11 +1,23 @@
 const mercadopago = require('mercadopago');
+const pagseguro = require('pagseguro-nodejs');
 const { Payment, User } = require('../models');
 const QRCode = require('qrcode');
 
-// Configurar Mercado Pago
-mercadopago.configure({
-    access_token: process.env.MP_ACCESS_TOKEN
-});
+// Configurar Mercado Pago apenas se as credenciais estiverem disponíveis
+if (process.env.MP_ACCESS_TOKEN) {
+    mercadopago.configure({
+        access_token: process.env.MP_ACCESS_TOKEN
+    });
+}
+
+// Configurar PagSeguro apenas se as credenciais estiverem disponíveis
+if (process.env.PAGSEGURO_EMAIL && process.env.PAGSEGURO_TOKEN) {
+    pagseguro.configure({
+        email: process.env.PAGSEGURO_EMAIL,
+        token: process.env.PAGSEGURO_TOKEN,
+        mode: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox'
+    });
+}
 
 // Criar pagamento PIX
 const createPixPayment = async (req, res) => {
@@ -18,6 +30,14 @@ const createPixPayment = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: 'Valor inválido'
+            });
+        }
+
+        // Verificar se Mercado Pago está configurado
+        if (!process.env.MP_ACCESS_TOKEN) {
+            return res.status(503).json({
+                success: false,
+                message: 'Serviço de pagamento temporariamente indisponível'
             });
         }
 
@@ -105,6 +125,17 @@ const paymentWebhook = async (req, res) => {
                         if (user) {
                             await user.atualizarSaldo(payment.valor);
                         }
+                        // Aprovar empresa automaticamente se for pagamento de ativação
+                        const company = await require('../models').Company.findOne({
+                            where: { email: user.email }
+                        });
+                        if (company && company.status !== 'ativo') {
+                            company.status = 'ativo';
+                            await company.save();
+                            // Atualizar status do usuário também
+                            user.status = 'ativo';
+                            await user.save();
+                        }
                         break;
                     case 'rejected':
                         newStatus = 'rejeitado';
@@ -168,6 +199,143 @@ const checkPaymentStatus = async (req, res) => {
     }
 };
 
+// Criar pagamento com PagSeguro
+const createPagSeguroPayment = async (req, res) => {
+    try {
+        const { valor, descricao } = req.body;
+        const usuario_id = req.user.id;
+
+        // Validar valor
+        if (!valor || valor <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Valor inválido'
+            });
+        }
+
+        // Verificar se PagSeguro está configurado
+        if (!process.env.PAGSEGURO_EMAIL || !process.env.PAGSEGURO_TOKEN) {
+            return res.status(503).json({
+                success: false,
+                message: 'Serviço de pagamento temporariamente indisponível'
+            });
+        }
+
+        // Criar dados do pagamento para PagSeguro
+        const paymentData = {
+            reference: `TEMDETUDO_${Date.now()}_${usuario_id}`,
+            sender: {
+                name: req.user.nome,
+                email: req.user.email
+            },
+            items: [{
+                id: '1',
+                description: descricao || 'Recarga de créditos - Tem de Tudo',
+                amount: valor.toFixed(2),
+                quantity: 1
+            }],
+            shipping: {
+                type: 3 // Sem frete
+            },
+            paymentMethod: {
+                type: 'boleto' // Ou 'creditCard', 'eft', etc.
+            }
+        };
+
+        // Criar pagamento no PagSeguro
+        const checkout = await pagseguro.checkout.create(paymentData);
+
+        // Salvar pagamento no banco
+        const dbPayment = await Payment.create({
+            usuario_id,
+            valor,
+            metodo: 'pagseguro',
+            status: 'pendente',
+            id_pagamento_mp: checkout.code, // Usando o mesmo campo para compatibilidade
+            dados_pagamento: checkout
+        });
+
+        res.json({
+            success: true,
+            message: 'Pagamento PagSeguro criado com sucesso',
+            data: {
+                payment_id: dbPayment.id,
+                checkout_url: checkout.checkoutUrl,
+                code: checkout.code
+            }
+        });
+
+    } catch (error) {
+        console.error('Erro ao criar pagamento PagSeguro:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro ao processar pagamento'
+        });
+    }
+};
+
+// Webhook para receber notificações do PagSeguro
+const pagSeguroWebhook = async (req, res) => {
+    try {
+        const { notificationCode, notificationType } = req.body;
+
+        if (notificationType === 'transaction') {
+            // Buscar informações da transação no PagSeguro
+            const transaction = await pagseguro.transaction.findByCode(notificationCode);
+            const transactionStatus = transaction.status;
+
+            // Buscar pagamento no banco
+            const payment = await Payment.findOne({
+                where: { id_pagamento_mp: transaction.code }
+            });
+
+            if (payment) {
+                let newStatus = 'pendente';
+
+                switch (transactionStatus) {
+                    case 3: // Paga
+                        newStatus = 'aprovado';
+                        // Atualizar saldo do usuário
+                        const user = await User.findByPk(payment.usuario_id);
+                        if (user) {
+                            await user.atualizarSaldo(payment.valor);
+                        }
+                        // Aprovar empresa automaticamente se for pagamento de ativação
+                        const company = await require('../models').Company.findOne({
+                            where: { email: user.email }
+                        });
+                        if (company && company.status !== 'ativo') {
+                            company.status = 'ativo';
+                            await company.save();
+                            // Atualizar status do usuário também
+                            user.status = 'ativo';
+                            await user.save();
+                        }
+                        break;
+                    case 7: // Cancelada
+                        newStatus = 'cancelado';
+                        break;
+                    case 6: // Devolvida
+                        newStatus = 'rejeitado';
+                        break;
+                }
+
+                // Atualizar status do pagamento
+                await payment.update({
+                    status: newStatus,
+                    data_aprovacao: newStatus === 'aprovado' ? new Date() : null
+                });
+            }
+        }
+
+        res.status(200).send('OK');
+
+    } catch (error) {
+        console.error('Erro no webhook PagSeguro:', error);
+        res.status(500).send('Error');
+    }
+};
+
 // Listar pagamentos do usuário
 const listUserPayments = async (req, res) => {
     try {
@@ -198,7 +366,9 @@ const listUserPayments = async (req, res) => {
 
 module.exports = {
     createPixPayment,
+    createPagSeguroPayment,
     paymentWebhook,
+    pagSeguroWebhook,
     checkPaymentStatus,
     listUserPayments
 };

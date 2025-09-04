@@ -1,4 +1,6 @@
 const { Company, User, Transaction } = require('../models');
+const { Sequelize } = require('sequelize');
+const { Op, sequelize } = Sequelize;
 
 // Listar todas as empresas (com filtros)
 const listCompanies = async (req, res) => {
@@ -17,7 +19,8 @@ const listCompanies = async (req, res) => {
 
         const companies = await Company.findAll({
             where,
-            order: [['nome', 'ASC']]
+            order: [['nome', 'ASC']],
+            attributes: { exclude: ['senha'] } // Excluir senha da resposta
         });
 
         res.json({
@@ -87,6 +90,13 @@ const approveCompany = async (req, res) => {
             });
         }
 
+        if (company.status === 'ativo') {
+            return res.status(400).json({
+                success: false,
+                message: 'Empresa já está ativa'
+            });
+        }
+
         // Atualizar status da empresa
         company.status = 'ativo';
         await company.save();
@@ -100,7 +110,7 @@ const approveCompany = async (req, res) => {
         res.json({
             success: true,
             message: 'Empresa aprovada com sucesso',
-            data: company
+            data: { id: company.id, status: company.status }
         });
 
     } catch (error) {
@@ -118,11 +128,25 @@ const rejectCompany = async (req, res) => {
         const { id } = req.params;
         const { motivo } = req.body;
 
+        if (!motivo || motivo.trim().length < 5) {
+            return res.status(400).json({
+                success: false,
+                message: 'Motivo da rejeição é obrigatório e deve ter pelo menos 5 caracteres'
+            });
+        }
+
         const company = await Company.findByPk(id);
         if (!company) {
             return res.status(404).json({
                 success: false,
                 message: 'Empresa não encontrada'
+            });
+        }
+
+        if (company.status === 'rejeitado') {
+            return res.status(400).json({
+                success: false,
+                message: 'Empresa já está rejeitada'
             });
         }
 
@@ -132,7 +156,7 @@ const rejectCompany = async (req, res) => {
         res.json({
             success: true,
             message: 'Empresa rejeitada com sucesso',
-            data: { motivo }
+            data: { id: company.id, status: company.status, motivo }
         });
 
     } catch (error) {

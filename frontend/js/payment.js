@@ -1,6 +1,7 @@
 // Funções específicas para pagamentos
 
 let selectedPackage = null;
+let selectedPaymentMethod = null;
 
 // Selecionar pacote de créditos
 function selectPackage(amount) {
@@ -45,26 +46,57 @@ function getBonusPercentage(amount) {
     return 0;
 }
 
+// Selecionar método de pagamento
+function selectPaymentMethod(method) {
+    selectedPaymentMethod = method;
+
+    // Remover seleção anterior
+    document.querySelectorAll('.payment-method').forEach(method => {
+        method.classList.remove('selected');
+    });
+
+    // Adicionar seleção atual
+    const selectedMethod = document.querySelector(`.payment-method[onclick="selectPaymentMethod('${method}')"]`);
+    if (selectedMethod) {
+        selectedMethod.classList.add('selected');
+    }
+
+    // Atualizar texto do botão
+    const payButton = document.querySelector('#paymentSection .btn-success');
+    if (method === 'pix') {
+        payButton.innerHTML = '<i class="fas fa-qrcode"></i> Pagar com PIX';
+    } else if (method === 'pagseguro') {
+        payButton.innerHTML = '<i class="fas fa-credit-card"></i> Pagar com PagSeguro';
+    }
+}
+
 // Processar pagamento
 async function processPayment() {
     if (!selectedPackage) {
         showAlert('Selecione um pacote primeiro.', 'error');
         return;
     }
-    
+
+    if (!selectedPaymentMethod) {
+        showAlert('Selecione um método de pagamento.', 'error');
+        return;
+    }
+
     if (!window.currentUser || !window.authToken) {
         showAlert('Faça login para continuar.', 'error');
         return;
     }
-    
+
     try {
         // Mostrar loading
         const payButton = document.querySelector('#paymentSection .btn-success');
         const originalText = payButton.innerHTML;
         payButton.innerHTML = '<span class="loading"></span> Processando...';
         payButton.disabled = true;
-        
-        const response = await fetch('/api/payments/pix', {
+
+        const endpoint = selectedPaymentMethod === 'pix' ? '/api/payments/pix' : '/api/payments/pagseguro';
+
+        const response = await fetch(endpoint, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -75,27 +107,32 @@ async function processPayment() {
                 descricao: `Recarga de R$ ${selectedPackage.toFixed(2)}`
             })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
-            // Mostrar QR Code para pagamento
-            showPaymentQRCode(data.data);
+            if (selectedPaymentMethod === 'pix') {
+                // Mostrar QR Code para PIX
+                showPaymentQRCode(data.data);
+            } else if (selectedPaymentMethod === 'pagseguro') {
+                // Redirecionar para PagSeguro
+                showPagSeguroRedirect(data.data);
+            }
         } else {
             showAlert(data.message, 'error');
         }
-        
+
         // Restaurar botão
         payButton.innerHTML = originalText;
         payButton.disabled = false;
-        
+
     } catch (error) {
         console.error('Erro ao processar pagamento:', error);
         showAlert('Erro ao processar pagamento. Tente novamente.', 'error');
-        
+
         // Restaurar botão
         const payButton = document.querySelector('#paymentSection .btn-success');
-        payButton.innerHTML = '<i class="fas fa-credit-card"></i> Pagar com PIX';
+        payButton.innerHTML = '<i class="fas fa-credit-card"></i> Pagar';
         payButton.disabled = false;
     }
 }
@@ -151,6 +188,52 @@ function showPaymentQRCode(paymentData) {
     
     // Iniciar verificação automática do status
     startPaymentStatusCheck(paymentData.payment_id);
+}
+
+// Mostrar redirecionamento para PagSeguro
+function showPagSeguroRedirect(paymentData) {
+    // Criar modal de redirecionamento
+    const modalHTML = `
+        <div id="pagSeguroModal" class="modal" style="display: block;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('pagSeguroModal')">&times;</span>
+                <h2>Pagamento PagSeguro</h2>
+
+                <div class="payment-info">
+                    <p><strong>Valor:</strong> R$ ${selectedPackage.toFixed(2)}</p>
+                    <p><strong>Bônus:</strong> R$ ${(selectedPackage * getBonusPercentage(selectedPackage) / 100).toFixed(2)}</p>
+                    <p><strong>Total a receber:</strong> R$ ${(selectedPackage + (selectedPackage * getBonusPercentage(selectedPackage) / 100)).toFixed(2)}</p>
+                </div>
+
+                <div class="pagseguro-info">
+                    <p>Você será redirecionado para o PagSeguro para completar o pagamento.</p>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                        Após o pagamento, você será redirecionado de volta automaticamente.
+                    </p>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <a href="${paymentData.checkout_url}" target="_blank" class="btn btn-success" onclick="closeModal('pagSeguroModal')">
+                        <i class="fas fa-external-link-alt"></i> Ir para PagSeguro
+                    </a>
+                    <button class="btn btn-secondary" onclick="closeModal('pagSeguroModal')">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Adicionar modal ao documento
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Configurar evento para fechar modal ao clicar fora
+    const modal = document.getElementById('pagSeguroModal');
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeModal('pagSeguroModal');
+        }
+    });
 }
 
 // Verificar status do pagamento

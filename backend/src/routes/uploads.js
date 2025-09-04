@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { uploadImage, uploadMultipleImages, deleteImage } = require('../controllers/uploadController');
-const { authenticateToken } = require('../middleware/auth');
+const { auth } = require('../middleware/auth');
 
 /**
  * @route POST /api/uploads/single
@@ -9,7 +9,7 @@ const { authenticateToken } = require('../middleware/auth');
  * @access Private
  * @param {string} type - Tipo da imagem (logo, profile, company, review)
  */
-router.post('/single', authenticateToken, uploadImage);
+router.post('/single', auth, uploadImage);
 
 /**
  * @route POST /api/uploads/multiple
@@ -17,7 +17,7 @@ router.post('/single', authenticateToken, uploadImage);
  * @access Private
  * @param {string} type - Tipo das imagens (logo, profile, company, review)
  */
-router.post('/multiple', authenticateToken, uploadMultipleImages);
+router.post('/multiple', auth, uploadMultipleImages);
 
 /**
  * @route DELETE /api/uploads
@@ -26,6 +26,6 @@ router.post('/multiple', authenticateToken, uploadMultipleImages);
  * @param {string} filename - Nome do arquivo
  * @param {string} type - Tipo da imagem
  */
-router.delete('/', authenticateToken, deleteImage);
+router.delete('/', auth, deleteImage);
 
 module.exports = router;

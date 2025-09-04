@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perfil do Usuário - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!--#include file="includes/header.html" -->
+
+    <main class="main" style="max-width: 800px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Perfil do Usuário</h2>
+        <section class="user-info">
+            <p><strong>Nome:</strong> <span id="nome"></span></p>
+            <p><strong>E-mail:</strong> <span id="email"></span></p>
+            <p><strong>Telefone:</strong> <span id="telefone"></span></p>
+            <p><strong>Saldo:</strong> R$ <span id="saldo">0.00</span></p>
+            <p><strong>Pontos:</strong> <span id="pontos">0</span></p>
+        </section>
+
+        <section class="transaction-history">
+            <h3>Histórico de Transações</h3>
+            <table class="data-table" id="transactionsTable">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Transações serão carregadas aqui -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        async function fetchUserProfile() {
+            try {
+                const response = await fetch('/api/users/me', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const user = data.data;
+                    document.getElementById('nome').textContent = user.nome;
+                    document.getElementById('email').textContent = user.email;
+                    document.getElementById('telefone').textContent = user.telefone || '-';
+                    document.getElementById('saldo').textContent = user.saldo.toFixed(2);
+                    document.getElementById('pontos').textContent = user.pontos || 0;
+                } else {
+                    alert('Erro ao carregar perfil: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao carregar perfil.');
+                console.error(error);
+            }
+        }
+
+        async function fetchTransactions() {
+            try {
+                const response = await fetch('/api/transactions/me', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('transactionsTable').querySelector('tbody');
+                    tbody.innerHTML = '';
+                    data.data.forEach(tx => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${new Date(tx.data_criacao).toLocaleDateString()}</td>
+                            <td>${tx.descricao || '-'}</td>
+                            <td>R$ ${tx.valor.toFixed(2)}</td>
+                            <td>${tx.status}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    alert('Erro ao carregar transações: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao carregar transações.');
+                console.error(error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchUserProfile();
+            fetchTransactions();
+        });
+    </script>
+</body>
+</html>

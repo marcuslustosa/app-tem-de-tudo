@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cadastro de Empresa - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="form-page">
+    <!--#include file="includes/header.html" -->
+
+    <main class="main" style="max-width: 700px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Cadastro de Empresa</h2>
+        <form id="companyRegistrationForm" method="POST" action="/api/auth/register" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="tipo" value="empresa" />
+            <div class="form-group">
+                <label for="nome">Nome da Empresa</label>
+                <input type="text" id="nome" name="nome" required maxlength="150" />
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" required maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label for="cnpj">CNPJ</label>
+                <input type="text" id="cnpj" name="cnpj" required maxlength="18" pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}" placeholder="00.000.000/0000-00" />
+            </div>
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" name="categoria" required>
+                    <option value="">Selecione</option>
+                    <option value="alimentacao">Alimentação</option>
+                    <option value="varejo">Varejo</option>
+                    <option value="servicos">Serviços</option>
+                    <option value="saude">Saúde</option>
+                    <option value="educacao">Educação</option>
+                    <option value="beleza">Beleza</option>
+                    <option value="entretenimento">Entretenimento</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="endereco">Endereço</label>
+                <input type="text" id="endereco" name="endereco" required maxlength="200" />
+            </div>
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" required maxlength="20" placeholder="(00) 00000-0000" />
+            </div>
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao" rows="4" maxlength="1000"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="fotos">Fotos da Empresa (até 5 imagens)</label>
+                <input type="file" id="fotos" name="fotos" accept="image/*" multiple />
+            </div>
+            <div class="form-group">
+                <label for="documentos">Documentos para aprovação (CNPJ, Alvará, etc.)</label>
+                <input type="file" id="documentos" name="documentos" accept="application/pdf,image/*" multiple />
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" required minlength="6" />
+            </div>
+            <div class="form-group">
+                <label for="passwordConfirm">Confirmar Senha</label>
+                <input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="6" />
+            </div>
+            <button type="submit" class="btn btn-primary">Cadastrar</button>
+        </form>
+    </main>
+
+    <script>
+        const form = document.getElementById('companyRegistrationForm');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (form.password.value !== form.passwordConfirm.value) {
+                alert('As senhas não coincidem.');
+                return;
+            }
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Cadastro realizado com sucesso! Aguarde aprovação do Master Admin.');
+                    window.location.href = 'login.html';
+                } else {
+                    alert('Erro: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao cadastrar empresa. Tente novamente mais tarde.');
+                console.error(error);
+            }
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

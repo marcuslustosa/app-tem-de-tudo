@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Usuário - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!--#include file="includes/header.html" -->
+
+    <main class="main">
+        <section class="hero">
+            <div class="container">
+                <h2>Dashboard do Usuário</h2>
+                <p>Gerencie seus créditos, pontos e histórico de compras</p>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-coins"></i>
+                        <h4>Saldo de Créditos</h4>
+                        <p>R$ <span id="saldoCreditos">0.00</span></p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-star"></i>
+                        <h4>Pontos Acumulados</h4>
+                        <p><span id="pontos">0</span> pontos</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h4>Compras Realizadas</h4>
+                        <p><span id="compras">0</span> compras</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-heart"></i>
+                        <h4>Empresas Favoritas</h4>
+                        <p><span id="favoritas">0</span> empresas</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h3>Comprar Créditos</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h4>R$ 10,00</h4>
+                        <p>Pacote Básico</p>
+                        <button class="btn btn-primary" onclick="comprarCreditos(10)">Comprar</button>
+                    </div>
+                    <div class="feature-card">
+                        <h4>R$ 25,00</h4>
+                        <p>Pacote Médio</p>
+                        <button class="btn btn-primary" onclick="comprarCreditos(25)">Comprar</button>
+                    </div>
+                    <div class="feature-card">
+                        <h4>R$ 50,00</h4>
+                        <p>Pacote Premium</p>
+                        <button class="btn btn-primary" onclick="comprarCreditos(50)">Comprar</button>
+                    </div>
+                    <div class="feature-card">
+                        <h4>R$ 100,00</h4>
+                        <p>Pacote VIP</p>
+                        <button class="btn btn-primary" onclick="comprarCreditos(100)">Comprar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        function comprarCreditos(valor) {
+            alert(`Compra de R$ ${valor},00 realizada com sucesso!`);
+            // Aqui seria implementada a lógica de compra
+        }
+
+        // Carregar dados do usuário
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulação de dados
+            document.getElementById('saldoCreditos').textContent = '125.50';
+            document.getElementById('pontos').textContent = '1250';
+            document.getElementById('compras').textContent = '15';
+            document.getElementById('favoritas').textContent = '8';
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

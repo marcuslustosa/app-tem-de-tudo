@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard Master Admin - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .action-btn {
+            margin-right: 0.5rem;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-approve {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-reject {
+            background-color: #dc3545;
+            color: white;
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        .status-ativo {
+            background-color: #198754;
+        }
+        .status-pendente {
+            background-color: #ffc107;
+            color: black;
+        }
+        .status-rejeitado {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!--#include file="includes/header.html" -->
+
+    <main class="main" style="max-width: 1200px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Gerenciamento de Empresas</h2>
+        <table class="data-table" id="companiesTable">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Categoria</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Empresas serão listadas aqui -->
+            </tbody>
+        </table>
+
+        <h2 style="margin-top: 3rem;">Gerenciamento de Usuários</h2>
+        <table class="data-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Usuários serão listados aqui -->
+            </tbody>
+        </table>
+    </main>
+
+    <script>
+        async function fetchCompanies() {
+            try {
+                const response = await fetch('/api/companies?status=pendente', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('companiesTable').querySelector('tbody');
+                    tbody.innerHTML = '';
+                    data.data.forEach(company => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${company.nome}</td>
+                            <td>${company.email}</td>
+                            <td>${company.categoria}</td>
+                            <td><span class="status-badge status-${company.status}">${company.status}</span></td>
+                            <td>
+                                <button class="action-btn btn-approve" onclick="approveCompany(${company.id})">Aprovar</button>
+                                <button class="action-btn btn-reject" onclick="rejectCompany(${company.id})">Rejeitar</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    alert('Erro ao carregar empresas: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao carregar empresas.');
+                console.error(error);
+            }
+        }
+
+        async function fetchUsers() {
+            try {
+                const response = await fetch('/api/users?status=pendente', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('usersTable').querySelector('tbody');
+                    tbody.innerHTML = '';
+                    data.data.forEach(user => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${user.nome}</td>
+                            <td>${user.email}</td>
+                            <td>${user.tipo}</td>
+                            <td><span class="status-badge status-${user.status}">${user.status}</span></td>
+                            <td>
+                                <button class="action-btn btn-approve" onclick="approveUser(${user.id})">Aprovar</button>
+                                <button class="action-btn btn-reject" onclick="rejectUser(${user.id})">Rejeitar</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    alert('Erro ao carregar usuários: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao carregar usuários.');
+                console.error(error);
+            }
+        }
+
+        async function approveCompany(id) {
+            if (!confirm('Confirmar aprovação da empresa?')) return;
+            try {
+                const response = await fetch(`/api/companies/${id}/approve`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Empresa aprovada com sucesso.');
+                    fetchCompanies();
+                } else {
+                    alert('Erro ao aprovar empresa: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao aprovar empresa.');
+                console.error(error);
+            }
+        }
+
+        async function rejectCompany(id) {
+            const motivo = prompt('Informe o motivo da rejeição:');
+            if (!motivo) return;
+            try {
+                const response = await fetch(`/api/companies/${id}/reject`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token'),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ motivo })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Empresa rejeitada com sucesso.');
+                    fetchCompanies();
+                } else {
+                    alert('Erro ao rejeitar empresa: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao rejeitar empresa.');
+                console.error(error);
+            }
+        }
+
+        async function approveUser(id) {
+            if (!confirm('Confirmar aprovação do usuário?')) return;
+            try {
+                const response = await fetch(`/api/users/${id}/approve`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Usuário aprovado com sucesso.');
+                    fetchUsers();
+                } else {
+                    alert('Erro ao aprovar usuário: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao aprovar usuário.');
+                console.error(error);
+            }
+        }
+
+        async function rejectUser(id) {
+            const motivo = prompt('Informe o motivo da rejeição:');
+            if (!motivo) return;
+            try {
+                const response = await fetch(`/api/users/${id}/reject`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token'),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ motivo })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('Usuário rejeitado com sucesso.');
+                    fetchUsers();
+                } else {
+                    alert('Erro ao rejeitar usuário: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao rejeitar usuário.');
+                console.error(error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCompanies();
+            fetchUsers();
+        });
+    </script>
+</body>
+</html>

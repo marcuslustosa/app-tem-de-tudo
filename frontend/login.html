@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - Tem de Tudo</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="form-page">
+    <!--#include file="includes/header.html" -->
+
+    <main class="main" style="max-width: 500px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Entrar na sua conta</h2>
+
+        <!-- Toggle entre Usuário e Empresa -->
+        <div style="display: flex; margin-bottom: 2rem; background: #f8f9fa; border-radius: 25px; padding: 0.25rem;">
+            <button id="userTab" class="btn" style="flex: 1; background: #667eea; color: white; border-radius: 20px;" onclick="switchTab('usuario')">Usuário</button>
+            <button id="companyTab" class="btn" style="flex: 1; background: transparent; color: #667eea;" onclick="switchTab('empresa')">Empresa</button>
+        </div>
+
+        <form id="loginForm" method="POST" action="/api/auth/login" novalidate>
+            <input type="hidden" name="tipo" value="usuario" id="tipoInput" />
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" required maxlength="100" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" required minlength="6" />
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <label style="display: flex; align-items: center; font-size: 0.9rem;">
+                    <input type="checkbox" id="rememberMe" name="rememberMe" style="margin-right: 0.5rem;" />
+                    Lembrar-me
+                </label>
+                <a href="#" style="color: #667eea; text-decoration: none; font-size: 0.9rem;">Esqueceu a senha?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e9ecef;">
+            <p style="color: #666; margin-bottom: 1rem;">Não tem uma conta?</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="cadastro-usuario.html" class="btn btn-secondary">Cadastrar como Usuário</a>
+                <a href="cadastro-empresa.html" class="btn btn-secondary">Cadastrar Empresa</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentTab = 'usuario';
+
+        function switchTab(tipo) {
+            currentTab = tipo;
+            document.getElementById('tipoInput').value = tipo;
+
+            const userTab = document.getElementById('userTab');
+            const companyTab = document.getElementById('companyTab');
+
+            if (tipo === 'usuario') {
+                userTab.style.background = '#667eea';
+                userTab.style.color = 'white';
+                companyTab.style.background = 'transparent';
+                companyTab.style.color = '#667eea';
+            } else {
+                companyTab.style.background = '#667eea';
+                companyTab.style.color = 'white';
+                userTab.style.background = 'transparent';
+                userTab.style.color = '#667eea';
+            }
+        }
+
+        const form = document.getElementById('loginForm');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                tipo: document.getElementById('tipoInput').value,
+                email: form.email.value.trim(),
+                password: form.password.value,
+                rememberMe: form.rememberMe.checked
+            };
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Salvar token no localStorage
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('userType', data.user.tipo);
+                    localStorage.setItem('userData', JSON.stringify(data.user));
+
+                    alert('Login realizado com sucesso!');
+
+                    // Redirecionar baseado no tipo de usuário
+                    if (data.user.tipo === 'usuario') {
+                        window.location.href = 'dashboard-usuario.html';
+                    } else if (data.user.tipo === 'empresa') {
+                        window.location.href = 'dashboard-empresa.html';
+                    } else if (data.user.tipo === 'master') {
+                        window.location.href = 'dashboard-master.html';
+                    }
+                } else {
+                    alert('Erro: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao fazer login. Tente novamente mais tarde.');
+                console.error(error);
+            }
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

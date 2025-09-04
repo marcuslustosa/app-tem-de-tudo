@@ -1,73 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const { auth, requireRole } = require('../middleware/auth');
+const { listUsers, approveUser, rejectUser } = require('../controllers/userManagementController');
+const { getProfile } = require('../controllers/authController');
 
-// Listar todos os usuários (apenas master)
-router.get('/', auth, requireRole('master'), async (req, res) => {
-    try {
-        // Implementação futura para listar usuários
-        res.status(501).json({ 
-            success: false, 
-            message: 'Funcionalidade em desenvolvimento' 
-        });
-    } catch (error) {
-        console.error('Erro ao listar usuários:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Erro interno do servidor'
-        });
-    }
-});
+// Rota para obter perfil do usuário logado
+router.get('/me', auth, getProfile);
 
-// Obter usuário específico
-router.get('/:id', auth, async (req, res) => {
-    try {
-        // Implementação futura para obter usuário
-        res.status(501).json({ 
-            success: false, 
-            message: 'Funcionalidade em desenvolvimento' 
-        });
-    } catch (error) {
-        console.error('Erro ao obter usuário:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Erro interno do servidor'
-        });
-    }
-});
+// Rotas para master admin gerenciar usuários
+router.get('/', auth, requireRole('master'), listUsers);
+router.patch('/:id/approve', auth, requireRole('master'), approveUser);
+router.patch('/:id/reject', auth, requireRole('master'), rejectUser);
 
-// Atualizar usuário
-router.put('/:id', auth, async (req, res) => {
-    try {
-        // Implementação futura para atualizar usuário
-        res.status(501).json({ 
-            success: false, 
-            message: 'Funcionalidade em desenvolvimento' 
-        });
-    } catch (error) {
-        console.error('Erro ao atualizar usuário:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Erro interno do servidor'
-        });
-    }
-});
-
-// Desativar usuário (apenas master)
-router.delete('/:id', auth, requireRole('master'), async (req, res) => {
-    try {
-        // Implementação futura para desativar usuário
-        res.status(501).json({ 
-            success: false, 
-            message: 'Funcionalidade em desenvolvimento' 
-        });
-    } catch (error) {
-        console.error('Erro ao desativar usuário:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Erro interno do servidor'
-        });
-    }
-});
+// Outras rotas existentes para obter, atualizar e desativar usuários podem ser mantidas ou removidas conforme necessidade
 
 module.exports = router;
