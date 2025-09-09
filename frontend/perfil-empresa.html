@@ -1,125 +1,503 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil da Empresa - Tem de Tudo</title>
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <!--#include file="includes/header.html" -->
+    <!-- Header -->
+    <header class="header" style="background: white; position: fixed; top: 0; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1000;">
+      <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem;">
+        <div class="logo" style="display: flex; align-items: center;">
+          <a href="index.html"><img src="frontend/assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 40px; width: auto;" /></a>
+        </div>
+        <nav class="nav" style="display: flex; gap: 2rem; font-weight: 600; font-size: 0.9rem;">
+          <a href="index.html" style="color: #333; text-decoration: none; line-height: 1.5;">Início</a>
+          <a href="sobre.html" style="color: #333; text-decoration: none; line-height: 1.5;">Sobre</a>
+          <a href="servicos.html" style="color: #333; text-decoration: none; line-height: 1.5;">Serviços</a>
+          <a href="empresas.html" style="color: #333; text-decoration: none; line-height: 1.5;">Empresas</a>
+          <a href="cadastro-empresa.html" style="color: #333; text-decoration: none; line-height: 1.5;">Cadastro de Empresa</a>
+          <a href="cadastro-usuario.html" style="color: #333; text-decoration: none; line-height: 1.5;">Cadastro de Usuário</a>
+          <a href="contato.html" style="color: #333; text-decoration: none; line-height: 1.5;">Contato</a>
+          <a href="login.html" style="color: #333; text-decoration: none; line-height: 1.5;">Login</a>
+        </nav>
+      </div>
+    </header>
 
-    <main class="main" style="max-width: 900px; margin: 5rem auto 2rem auto; padding: 1rem;">
-        <h2>Perfil da Empresa</h2>
-        <section class="company-info">
-            <p><strong>Nome:</strong> <span id="nome"></span></p>
-            <p><strong>E-mail:</strong> <span id="email"></span></p>
-            <p><strong>Categoria:</strong> <span id="categoria"></span></p>
-            <p><strong>Endereço:</strong> <span id="endereco"></span></p>
-            <p><strong>Telefone:</strong> <span id="telefone"></span></p>
-            <p><strong>Descrição:</strong> <span id="descricao"></span></p>
-        </section>
-
-        <section class="qr-code" style="text-align:center; margin: 2rem 0;">
-            <h3>QR Code para Fidelidade</h3>
-            <img id="qrcode-img" src="" alt="QR Code" style="max-width: 300px; border: 1px solid #ccc; border-radius: 10px;" />
-        </section>
-
-        <section class="photos" style="margin-top: 2rem;">
-            <h3>Fotos da Empresa</h3>
-            <div id="photos-container" style="display:flex; gap: 1rem; flex-wrap: wrap;"></div>
-        </section>
-
-        <section class="edit-profile" style="margin-top: 3rem;">
-            <h3>Editar Perfil</h3>
-            <form id="editCompanyForm" novalidate>
-                <div class="form-group">
-                    <label for="telefone">Telefone</label>
-                    <input type="tel" id="telefoneInput" name="telefone" maxlength="20" />
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero" id="companyHero" style="background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');">
+            <div class="hero-content">
+                <h1 id="companyName">Carregando...</h1>
+                <p id="companyCategory">Carregando...</p>
+                <div id="companyRating" style="margin-top: 1rem;">
+                    <span class="review-stars">★★★★★</span> <span id="ratingValue">0.0</span> (<span id="totalReviews">0</span> avaliações)
                 </div>
-                <div class="form-group">
-                    <label for="descricao">Descrição</label>
-                    <textarea id="descricaoInput" name="descricao" rows="4" maxlength="1000"></textarea>
+            </div>
+        </section>
+
+        <!-- Company Details -->
+        <section class="section">
+            <div class="container">
+                <div class="grid">
+                    <div class="card">
+                        <h2>Sobre a Empresa</h2>
+                        <p id="companyDescription">Carregando...</p>
+                        <div class="tags" id="companyTags" style="margin-top: 1rem;"></div>
+                    </div>
+                    <div class="card">
+                        <h2>Informações de Contato</h2>
+                        <div id="contactInfo">
+                            <p><strong>Endereço:</strong> <span id="companyAddress"></span></p>
+                            <p><strong>Telefone:</strong> <span id="companyPhone"></span></p>
+                            <p><strong>E-mail:</strong> <span id="companyEmail"></span></p>
+                        </div>
+                        <div id="socialLinks" style="margin-top: 1rem;"></div>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
-            </form>
+            </div>
+        </section>
+
+        <!-- Gallery -->
+        <section class="section">
+            <div class="container">
+                <h2>Galeria de Fotos</h2>
+                <div class="gallery" id="companyGallery"></div>
+            </div>
+        </section>
+
+        <!-- Points System -->
+        <section class="section">
+            <div class="container">
+                <div class="points-section">
+                    <h2>Programa de Fidelidade</h2>
+                    <div class="points-display">
+                        <div class="points-number" id="userPoints">0</div>
+                        <p>Seus Pontos Atuais</p>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="pointsProgress" style="width: 0%;"></div>
+                    </div>
+                    <p style="margin-top: 1rem;">Próxima recompensa: <span id="nextReward">100 pontos</span></p>
+                    <div class="rewards-grid" id="rewardsGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section class="section">
+            <div class="container">
+                <h2>Avaliações dos Clientes</h2>
+                <div class="reviews-section">
+                    <div id="reviewsList"></div>
+                    <div class="review-form">
+                        <h3>Deixe sua Avaliação</h3>
+                        <form id="reviewForm">
+                            <div class="form-group">
+                                <label for="reviewerName">Nome:</label>
+                                <input type="text" id="reviewerName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reviewRating">Avaliação:</label>
+                                <select id="reviewRating" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="5">⭐⭐⭐⭐⭐ - Excelente</option>
+                                    <option value="4">⭐⭐⭐⭐ - Muito Bom</option>
+                                    <option value="3">⭐⭐⭐ - Bom</option>
+                                    <option value="2">⭐⭐ - Regular</option>
+                                    <option value="1">⭐ - Ruim</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="reviewText">Comentário:</label>
+                                <textarea id="reviewText" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn">Enviar Avaliação</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="section">
+            <div class="container">
+                <h2>Localização</h2>
+                <div class="map-container">
+                    <iframe id="companyMap"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.0976319999997!2d-46.654935!3d-23.564603!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59c8da0aa315%3A0xd59f9431f2c9776a!2sAv.%20Paulista%2C%20S%C3%A3o%20Paulo%20-%20SP!5e0!3m2!1sen!2sbr!4v1703123456789!5m2!1sen!2sbr"
+                        width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="section" style="background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);">
+            <div class="container">
+                <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+                    <h2>Interessado nesta empresa?</h2>
+                    <p>Entre em contato diretamente ou visite o estabelecimento!</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap;">
+                        <a href="#" id="contactBtn" class="btn">Entrar em Contato</a>
+                        <a href="#" id="visitBtn" class="btn btn-secondary">Como Chegar</a>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <img id="lightboxImg" src="" alt="">
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" style="background: #333; color: white; padding: 2rem 0; margin-top: 4rem;">
+      <div class="container" style="text-align: center;">
+        <div class="footer-content" style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+          <div class="logo" style="margin-bottom: 1rem;">
+            <img src="frontend/assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 30px; width: auto;" />
+          </div>
+          <nav class="footer-nav" style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+            <a href="index.html" style="color: white; text-decoration: none;">Início</a>
+            <a href="sobre.html" style="color: white; text-decoration: none;">Sobre</a>
+            <a href="servicos.html" style="color: white; text-decoration: none;">Serviços</a>
+            <a href="empresas.html" style="color: white; text-decoration: none;">Empresas</a>
+            <a href="cadastro-empresa.html" style="color: white; text-decoration: none;">Cadastro de Empresa</a>
+            <a href="contato.html" style="color: white; text-decoration: none;">Contato</a>
+            <a href="login.html" style="color: white; text-decoration: none;">Login</a>
+            <a href="cadastro-usuario.html" style="color: white; text-decoration: none;">Cadastro de Usuário</a>
+          </nav>
+          <div class="social-links" style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="#" style="color: #FFD700; text-decoration: none; font-size: 1.2rem;"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" style="color: #FFD700; text-decoration: none; font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+            <a href="#" style="color: #FFD700; text-decoration: none; font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+            <a href="#" style="color: #FFD700; text-decoration: none; font-size: 1.2rem;"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+          <div class="copyright" style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
     <script>
-        async function fetchCompanyProfile() {
-            try {
-                const response = await fetch('/api/companies/me', {
-                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
-                });
-                const data = await response.json();
-                if (data.success) {
-                    const company = data.data;
-                    document.getElementById('nome').textContent = company.nome;
-                    document.getElementById('email').textContent = company.email;
-                    document.getElementById('categoria').textContent = company.categoria;
-                    document.getElementById('endereco').textContent = company.endereco;
-                    document.getElementById('telefone').textContent = company.telefone || '-';
-                    document.getElementById('descricao').textContent = company.descricao || '-';
-                    if (company.qrcode_base64) {
-                        document.getElementById('qrcode-img').src = company.qrcode_base64;
-                    }
-                    const photosContainer = document.getElementById('photos-container');
-                    photosContainer.innerHTML = '';
-                    if (company.fotos && company.fotos.length > 0) {
-                        company.fotos.forEach(photoUrl => {
-                            const img = document.createElement('img');
-                            img.src = photoUrl;
-                            img.alt = 'Foto da empresa';
-                            img.style.maxWidth = '150px';
-                            img.style.borderRadius = '10px';
-                            photosContainer.appendChild(img);
-                        });
-                    } else {
-                        photosContainer.textContent = 'Nenhuma foto disponível.';
-                    }
-                    // Preencher formulário de edição
-                    document.getElementById('telefoneInput').value = company.telefone || '';
-                    document.getElementById('descricaoInput').value = company.descricao || '';
-                } else {
-                    alert('Erro ao carregar perfil: ' + data.message);
+        // Company data
+        const companiesData = [
+            {
+                id: 1,
+                nome: "Restaurante Sabor Caseiro",
+                categoria: "Alimentação",
+                descricao: "Restaurante familiar com pratos da culinária brasileira. Comida caseira feita com ingredientes frescos e selecionados. Ambiente acolhedor para toda a família.",
+                logo: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+                fotos: [
+                    "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1543352634-0a1a0a7a7a1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                ],
+                endereco: "Rua da Gastronomia, 654 - Moema",
+                cidade: "São Paulo",
+                estado: "SP",
+                cep: "04543-000",
+                telefone: "(11) 99999-0005",
+                email: "reservas@saborcaseiro.com",
+                horario_funcionamento: {
+                    segunda: false,
+                    terca: "11:00 - 15:00",
+                    quarta: "11:00 - 15:00",
+                    quinta: "11:00 - 15:00",
+                    sexta: "11:00 - 15:00",
+                    sabado: "11:00 - 22:00",
+                    domingo: "11:00 - 16:00"
+                },
+                redes_sociais: {
+                    instagram: "@saborcaseiro",
+                    facebook: "facebook.com/saborcaseiro"
+                },
+                nota_media: 4.4,
+                total_avaliacoes: 52,
+                tags: ["Restaurante", "Comida Brasileira", "Família"]
+            },
+            {
+                id: 2,
+                nome: "Cafeteria Aroma",
+                categoria: "Alimentação",
+                descricao: "Cafeteria tradicional com cafés especiais e doces artesanais. Ambiente acolhedor para encontros e trabalho.",
+                logo: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+                fotos: [
+                    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1559496417-e7f25cb247f3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                ],
+                endereco: "Rua das Flores, 123 - Centro",
+                cidade: "São Paulo",
+                estado: "SP",
+                cep: "01234-567",
+                telefone: "(11) 99999-0001",
+                email: "contato@aroma.com",
+                horario_funcionamento: {
+                    segunda: false,
+                    terca: "08:00 - 18:00",
+                    quarta: "08:00 - 18:00",
+                    quinta: "08:00 - 18:00",
+                    sexta: "08:00 - 18:00",
+                    sabado: "08:00 - 18:00",
+                    domingo: false
+                },
+                redes_sociais: {
+                    instagram: "@aromacafe",
+                    facebook: "facebook.com/aroma"
+                },
+                nota_media: 4.9,
+                total_avaliacoes: 67,
+                tags: ["Cafeteria", "Café Especial", "Doces"]
+            },
+            {
+                id: 3,
+                nome: "Barbearia Moderna",
+                categoria: "Beleza",
+                descricao: "Cortes modernos e atendimento premium. Ambiente sofisticado com profissionais especializados.",
+                logo: "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
+                fotos: [
+                    "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1621605815971-fbc98d665033?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                ],
+                endereco: "Av. Paulista, 456 - Bela Vista",
+                cidade: "São Paulo",
+                estado: "SP",
+                cep: "01310-100",
+                telefone: "(11) 99999-0002",
+                email: "contato@barbearia.com",
+                horario_funcionamento: {
+                    segunda: "09:00 - 19:00",
+                    terca: "09:00 - 19:00",
+                    quarta: "09:00 - 19:00",
+                    quinta: "09:00 - 19:00",
+                    sexta: "09:00 - 19:00",
+                    sabado: "08:00 - 17:00",
+                    domingo: false
+                },
+                redes_sociais: {
+                    instagram: "@barbearia_moderna",
+                    facebook: "facebook.com/barbearia"
+                },
+                nota_media: 4.7,
+                total_avaliacoes: 89,
+                tags: ["Barbearia", "Cortes", "Beleza"]
+            }
+        ];
+
+        // Points and rewards system
+        const rewards = [
+            { points: 100, reward: "R$ 10,00 de desconto", description: "Desconto em qualquer produto" },
+            { points: 250, reward: "R$ 30,00 de desconto", description: "Desconto em serviços" },
+            { points: 500, reward: "Produto grátis", description: "Escolha um produto do catálogo" },
+            { points: 1000, reward: "R$ 100,00 de desconto", description: "Desconto especial" }
+        ];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            const companyId = getCompanyIdFromUrl();
+            const company = companiesData.find(c => c.id === companyId);
+
+            if (company) {
+                renderCompanyProfile(company);
+                loadPointsSystem();
+                loadReviews(companyId);
+            } else {
+                showError('Empresa não encontrada');
+            }
+
+            // Initialize form validation
+            initializeFormValidation();
+        });
+
+        function getCompanyIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('id')) || 1;
+        }
+
+        function renderCompanyProfile(company) {
+            // Update hero section
+            document.getElementById('companyName').textContent = company.nome;
+            document.getElementById('companyCategory').textContent = company.categoria;
+            document.getElementById('ratingValue').textContent = company.nota_media;
+            document.getElementById('totalReviews').textContent = company.total_avaliacoes;
+
+            // Update company details
+            document.getElementById('companyDescription').textContent = company.descricao;
+            document.getElementById('companyAddress').textContent = `${company.endereco}, ${company.cidade} - ${company.estado}`;
+            document.getElementById('companyPhone').textContent = company.telefone;
+            document.getElementById('companyEmail').textContent = company.email;
+
+            // Update tags
+            const tagsContainer = document.getElementById('companyTags');
+            tagsContainer.innerHTML = company.tags.map(tag =>
+                `<span class="tag">${tag}</span>`
+            ).join('');
+
+            // Update social links
+            const socialContainer = document.getElementById('socialLinks');
+            socialContainer.innerHTML = '';
+            if (company.redes_sociais.instagram) {
+                socialContainer.innerHTML += `<a href="https://instagram.com/${company.redes_sociais.instagram.replace('@', '')}" target="_blank" style="color: #FFD700; margin-right: 1rem;"><i class="fab fa-instagram"></i> Instagram</a>`;
+            }
+            if (company.redes_sociais.facebook) {
+                socialContainer.innerHTML += `<a href="https://${company.redes_sociais.facebook}" target="_blank" style="color: #FFD700;"><i class="fab fa-facebook"></i> Facebook</a>`;
+            }
+
+            // Update gallery
+            const galleryContainer = document.getElementById('companyGallery');
+            galleryContainer.innerHTML = company.fotos.map((foto, index) =>
+                `<div class="gallery-item">
+                    <img src="${foto}" alt="${company.nome} - Foto ${index + 1}" loading="lazy" onclick="openLightbox('${foto}', '${company.nome} - Foto ${index + 1}')">
+                </div>`
+            ).join('');
+
+            // Update hero background
+            const heroSection = document.getElementById('companyHero');
+            heroSection.style.backgroundImage = `url('${company.fotos[0]}')`;
+
+            // Update contact buttons
+            document.getElementById('contactBtn').href = `tel:${company.telefone}`;
+            document.getElementById('visitBtn').href = `https://maps.google.com/?q=${encodeURIComponent(company.endereco + ', ' + company.cidade)}`;
+        }
+
+        function loadPointsSystem() {
+            const userPoints = parseInt(localStorage.getItem('userPoints') || '0');
+            document.getElementById('userPoints').textContent = userPoints;
+
+            // Calculate progress to next reward
+            const nextReward = rewards.find(reward => reward.points > userPoints);
+            if (nextReward) {
+                const progress = (userPoints / nextReward.points) * 100;
+                document.getElementById('pointsProgress').style.width = `${Math.min(progress, 100)}%`;
+                document.getElementById('nextReward').textContent = `${nextReward.points} pontos`;
+            }
+
+            // Render rewards grid
+            const rewardsContainer = document.getElementById('rewardsGrid');
+            rewardsContainer.innerHTML = rewards.map(reward =>
+                `<div class="reward-item ${userPoints >= reward.points ? 'available' : ''}">
+                    <h4>${reward.reward}</h4>
+                    <p>${reward.description}</p>
+                    <p class="points-required">${reward.points} pontos</p>
+                    ${userPoints >= reward.points ?
+                        '<button class="btn" onclick="redeemReward(' + reward.points + ')">Resgatar</button>' :
+                        '<button class="btn" disabled>Resgatar</button>'}
+                </div>`
+            ).join('');
+        }
+
+        function loadReviews(companyId) {
+            const reviews = JSON.parse(localStorage.getItem(`reviews_${companyId}`) || '[]');
+            const reviewsContainer = document.getElementById('reviewsList');
+
+            if (reviews.length === 0) {
+                reviewsContainer.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.6);">Nenhuma avaliação ainda. Seja o primeiro a avaliar!</p>';
+                return;
+            }
+
+            reviewsContainer.innerHTML = reviews.map(review =>
+                `<div class="review-item">
+                    <div class="review-header">
+                        <span class="review-author">${review.name}</span>
+                        <span class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</span>
+                    </div>
+                    <p>${review.comment}</p>
+                    <small style="color: rgba(255,255,255,0.6);">${new Date(review.date).toLocaleDateString('pt-BR')}</small>
+                </div>`
+            ).join('');
+        }
+
+        function initializeFormValidation() {
+            const form = document.getElementById('reviewForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('reviewerName').value.trim();
+                const rating = document.getElementById('reviewRating').value;
+                const comment = document.getElementById('reviewText').value.trim();
+
+                if (!name || !rating || !comment) {
+                    alert('Por favor, preencha todos os campos.');
+                    return;
                 }
-            } catch (error) {
-                alert('Erro ao carregar perfil.');
-                console.error(error);
+
+                const companyId = getCompanyIdFromUrl();
+                const reviews = JSON.parse(localStorage.getItem(`reviews_${companyId}`) || '[]');
+
+                const newReview = {
+                    name: name,
+                    rating: parseInt(rating),
+                    comment: comment,
+                    date: new Date().toISOString()
+                };
+
+                reviews.push(newReview);
+                localStorage.setItem(`reviews_${companyId}`, JSON.stringify(reviews));
+
+                // Clear form
+                form.reset();
+
+                // Reload reviews
+                loadReviews(companyId);
+
+                alert('Avaliação enviada com sucesso!');
+            });
+        }
+
+        function redeemReward(pointsRequired) {
+            const userPoints = parseInt(localStorage.getItem('userPoints') || '0');
+            if (userPoints >= pointsRequired) {
+                const newPoints = userPoints - pointsRequired;
+                localStorage.setItem('userPoints', newPoints.toString());
+                loadPointsSystem();
+                alert('Recompensa resgatada com sucesso!');
             }
         }
 
-        document.getElementById('editCompanyForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const telefone = document.getElementById('telefoneInput').value.trim();
-            const descricao = document.getElementById('descricaoInput').value.trim();
+        function openLightbox(src, alt) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            lightboxImg.src = src;
+            lightboxImg.alt = alt;
+            lightbox.classList.add('active');
+        }
 
-            try {
-                const response = await fetch('/api/companies/me', {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + localStorage.getItem('token')
-                    },
-                    body: JSON.stringify({ telefone, descricao })
-                });
-                const data = await response.json();
-                if (data.success) {
-                    alert('Perfil atualizado com sucesso!');
-                    fetchCompanyProfile();
-                } else {
-                    alert('Erro ao atualizar perfil: ' + data.message);
-                }
-            } catch (error) {
-                alert('Erro ao atualizar perfil.');
-                console.error(error);
-            }
-        });
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchCompanyProfile();
-        });
+        function showError(message) {
+            document.querySelector('main').innerHTML = `
+                <section class="section">
+                    <div class="container">
+                        <div class="card" style="text-align: center;">
+                            <h2>Erro</h2>
+                            <p>${message}</p>
+                            <a href="empresas.html" class="btn" style="margin-top: 2rem;">Voltar para Empresas</a>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        // Add points for demo purposes
+        function addPoints(points) {
+            const currentPoints = parseInt(localStorage.getItem('userPoints') || '0');
+            localStorage.setItem('userPoints', (currentPoints + points).toString());
+            loadPointsSystem();
+        }
+
+        // Make addPoints available globally for testing
+        window.addPoints = addPoints;
     </script>
 </body>
 </html>

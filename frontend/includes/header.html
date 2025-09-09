@@ -1,14 +1,30 @@
-<header class="header">
-    <div class="container">
-        <div class="logo">
-            <a href="index.html"><img src="assets/logo.png" alt="Tem de Tudo Logo" /></a>
-        </div>
-        <nav class="nav">
-            <a href="index.html"><i class="fas fa-home"></i> Início</a>
-            <a href="catalogo.html"><i class="fas fa-building"></i> Empresas</a>
-            <a href="cadastro-usuario.html"><i class="fas fa-user-plus"></i> Cadastro Usuário</a>
-            <a href="cadastro-empresa.html"><i class="fas fa-building"></i> Cadastro Empresa</a>
-            <a href="login.html"><i class="fas fa-sign-in-alt"></i> Entrar</a>
-        </nav>
+<header class="header" style="background: white; position: fixed; top: 0; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1000;">
+  <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem;">
+    <div class="logo" style="display: flex; align-items: center;">
+      <a href="index.html"><img src="frontend/assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 40px; width: auto;" /></a>
     </div>
+
+    <nav class="nav" style="display: flex; gap: 2rem; font-weight: 600; font-size: 0.9rem;">
+      <a href="index.html" style="color: #333; text-decoration: none; line-height: 1.5;">Início</a>
+      <a href="sobre.html" style="color: #333; text-decoration: none; line-height: 1.5;">Sobre</a>
+      <a href="servicos.html" style="color: #333; text-decoration: none; line-height: 1.5;">Serviços</a>
+      <a href="empresas.html" style="color: #333; text-decoration: none; line-height: 1.5;">Empresas</a>
+      <a href="contato.html" style="color: #333; text-decoration: none; line-height: 1.5;">Contato</a>
+
+      <!-- Cadastro Dropdown -->
+      <div class="dropdown">
+        <a href="#" class="dropdown-toggle" style="color: #333; text-decoration: none; line-height: 1.5;">Cadastro <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 0.25rem;"></i></a>
+        <div class="dropdown-menu">
+          <a href="cadastro-empresa.html" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">Empresa</a>
+          <a href="cadastro-usuario.html" style="display: block; padding: 0.75rem 1rem; color: #333; text-decoration: none;">Cliente</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Action Buttons -->
+    <div class="header-actions" style="display: flex; gap: 1rem; align-items: center;">
+      <a href="login.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600;">Login</a>
+      <a href="cadastro-usuario.html" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600;">Cadastro</a>
+    </div>
+  </div>
 </header>

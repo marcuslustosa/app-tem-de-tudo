@@ -1,87 +1,387 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro de Empresa - Tem de Tudo</title>
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body class="form-page">
-    <!--#include file="includes/header.html" -->
+<body>
+    <!-- Header -->
+    <?php include 'includes/header.html'; ?>
 
-    <main class="main" style="max-width: 700px; margin: 5rem auto 2rem auto; padding: 1rem;">
-        <h2>Cadastro de Empresa</h2>
-        <form id="companyRegistrationForm" method="POST" action="/api/auth/register" enctype="multipart/form-data" novalidate>
-            <input type="hidden" name="tipo" value="empresa" />
-            <div class="form-group">
-                <label for="nome">Nome da Empresa</label>
-                <input type="text" id="nome" name="nome" required maxlength="150" />
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero" style="background-image: url('https://images.unsplash.com/photo-1556761175-b413da4baf72?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');">
+            <div class="hero-content">
+                <h1>Cadastre sua Empresa</h1>
+                <p>Junte-se à nossa plataforma e alcance milhares de clientes</p>
             </div>
-            <div class="form-group">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" required maxlength="100" />
+        </section>
+
+        <!-- Registration Form -->
+        <section class="section">
+            <div class="container">
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <i class="fas fa-building" style="font-size: 3rem; color: #FFD700; margin-bottom: 1rem;"></i>
+                        <h2>Cadastrar Empresa</h2>
+                        <p>Preencha os dados abaixo para cadastrar sua empresa</p>
+                    </div>
+
+                    <form id="companyForm" enctype="multipart/form-data" novalidate>
+                        <!-- Basic Information -->
+                        <div class="form-section">
+                            <h3 style="color: #FFD700; margin-bottom: 1rem;"><i class="fas fa-info-circle"></i> Informações Básicas</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nomeEmpresa">Nome da Empresa</label>
+                                    <input type="text" id="nomeEmpresa" name="nomeEmpresa" required maxlength="100" placeholder="Digite o nome da sua empresa">
+                                    <div class="error-message"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="categoria">Categoria</label>
+                                    <select id="categoria" name="categoria" required>
+                                        <option value="">Selecione uma categoria</option>
+                                        <option value="alimentacao">Alimentação</option>
+                                        <option value="varejo">Varejo</option>
+                                        <option value="servicos">Serviços</option>
+                                        <option value="saude">Saúde</option>
+                                        <option value="educacao">Educação</option>
+                                        <option value="beleza">Beleza</option>
+                                        <option value="entretenimento">Entretenimento</option>
+                                        <option value="outros">Outros</option>
+                                    </select>
+                                    <div class="error-message"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="descricao">Descrição da Empresa</label>
+                                <textarea id="descricao" name="descricao" rows="4" maxlength="500" placeholder="Descreva sua empresa, serviços oferecidos, diferenciais..."></textarea>
+                                <div class="error-message"></div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="form-section">
+                            <h3 style="color: #FFD700; margin-bottom: 1rem;"><i class="fas fa-address-book"></i> Informações de Contato</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email">E-mail Corporativo</label>
+                                    <input type="email" id="email" name="email" required maxlength="100" placeholder="empresa@email.com">
+                                    <div class="error-message"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="telefone">Telefone</label>
+                                    <input type="tel" id="telefone" name="telefone" required maxlength="20" placeholder="(00) 00000-0000">
+                                    <div class="error-message"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endereco">Endereço Completo</label>
+                                <input type="text" id="endereco" name="endereco" required maxlength="200" placeholder="Rua, número, bairro, cidade - UF, CEP">
+                                <div class="error-message"></div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cnpj">CNPJ</label>
+                                    <input type="text" id="cnpj" name="cnpj" required maxlength="18" placeholder="00.000.000/0000-00">
+                                    <div class="error-message"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="site">Site (opcional)</label>
+                                    <input type="url" id="site" name="site" maxlength="100" placeholder="https://www.empresa.com">
+                                    <div class="error-message"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Social Media -->
+                        <div class="form-section">
+                            <h3 style="color: #FFD700; margin-bottom: 1rem;"><i class="fas fa-share-alt"></i> Redes Sociais (opcional)</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="instagram">Instagram</label>
+                                    <input type="text" id="instagram" name="instagram" maxlength="100" placeholder="@empresa">
+                                    <div class="error-message"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="facebook">Facebook</label>
+                                    <input type="url" id="facebook" name="facebook" maxlength="100" placeholder="https://facebook.com/empresa">
+                                    <div class="error-message"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Uploads -->
+                        <div class="form-section">
+                            <h3 style="color: #FFD700; margin-bottom: 1rem;"><i class="fas fa-images"></i> Imagens da Empresa</h3>
+
+                            <div class="form-group">
+                                <label for="logo">Logo da Empresa</label>
+                                <input type="file" id="logo" name="logo" accept="image/*" required>
+                                <small style="color: rgba(255,255,255,0.7);">Formato: JPG, PNG. Tamanho máximo: 2MB</small>
+                                <div class="error-message"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fotos">Fotos do Estabelecimento (até 6 imagens)</label>
+                                <input type="file" id="fotos" name="fotos" accept="image/*" multiple>
+                                <small style="color: rgba(255,255,255,0.7);">Formato: JPG, PNG. Tamanho máximo por imagem: 5MB</small>
+                                <div class="error-message"></div>
+                            </div>
+                        </div>
+
+                        <!-- Account Information -->
+                        <div class="form-section">
+                            <h3 style="color: #FFD700; margin-bottom: 1rem;"><i class="fas fa-lock"></i> Informações da Conta</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="senha">Senha</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="senha" name="senha" required minlength="6" placeholder="Mínimo 6 caracteres">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('senha')">
+                                            <i class="fas fa-eye" id="senha-icon"></i>
+                                        </button>
+                                    </div>
+                                    <div class="password-strength" id="password-strength">
+                                        <div class="strength-bar">
+                                            <div class="strength-fill" id="strength-fill"></div>
+                                        </div>
+                                        <div class="strength-text" id="strength-text"></div>
+                                    </div>
+                                    <div class="error-message"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="confirmarSenha">Confirmar Senha</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="confirmarSenha" name="confirmarSenha" required minlength="6" placeholder="Repita a senha">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('confirmarSenha')">
+                                            <i class="fas fa-eye" id="confirmarSenha-icon"></i>
+                                        </button>
+                                    </div>
+                                    <div class="error-message"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="terms-group">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <label for="terms">
+                                Concordo com os <a href="#" onclick="alert('Termos de uso em desenvolvimento')">Termos de Uso</a> e
+                                <a href="#" onclick="alert('Política de privacidade em desenvolvimento')">Política de Privacidade</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn" id="submitBtn" style="width: 100%; margin-top: 2rem;">
+                            <i class="fas fa-building"></i> Cadastrar Empresa
+                        </button>
+                    </form>
+
+                    <div class="login-link" style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p>Já tem uma conta?</p>
+                        <a href="login.html" style="color: #FFD700; text-decoration: none; font-weight: 600;">Faça login aqui</a>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="cnpj">CNPJ</label>
-                <input type="text" id="cnpj" name="cnpj" required maxlength="18" pattern="\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}" placeholder="00.000.000/0000-00" />
-            </div>
-            <div class="form-group">
-                <label for="categoria">Categoria</label>
-                <select id="categoria" name="categoria" required>
-                    <option value="">Selecione</option>
-                    <option value="alimentacao">Alimentação</option>
-                    <option value="varejo">Varejo</option>
-                    <option value="servicos">Serviços</option>
-                    <option value="saude">Saúde</option>
-                    <option value="educacao">Educação</option>
-                    <option value="beleza">Beleza</option>
-                    <option value="entretenimento">Entretenimento</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="endereco">Endereço</label>
-                <input type="text" id="endereco" name="endereco" required maxlength="200" />
-            </div>
-            <div class="form-group">
-                <label for="telefone">Telefone</label>
-                <input type="tel" id="telefone" name="telefone" required maxlength="20" placeholder="(00) 00000-0000" />
-            </div>
-            <div class="form-group">
-                <label for="descricao">Descrição</label>
-                <textarea id="descricao" name="descricao" rows="4" maxlength="1000"></textarea>
-            </div>
-            <div class="form-group">
-                <label for="fotos">Fotos da Empresa (até 5 imagens)</label>
-                <input type="file" id="fotos" name="fotos" accept="image/*" multiple />
-            </div>
-            <div class="form-group">
-                <label for="documentos">Documentos para aprovação (CNPJ, Alvará, etc.)</label>
-                <input type="file" id="documentos" name="documentos" accept="application/pdf,image/*" multiple />
-            </div>
-            <div class="form-group">
-                <label for="password">Senha</label>
-                <input type="password" id="password" name="password" required minlength="6" />
-            </div>
-            <div class="form-group">
-                <label for="passwordConfirm">Confirmar Senha</label>
-                <input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="6" />
-            </div>
-            <button type="submit" class="btn btn-primary">Cadastrar</button>
-        </form>
+        </section>
     </main>
 
-    <script>
-        const form = document.getElementById('companyRegistrationForm');
+    <!-- Footer -->
+    <?php include 'includes/footer.html'; ?>
 
-        form.addEventListener('submit', async (e) => {
+    <script src="js/script.js"></script>
+    <script>
+        // Form validation functions
+        function formatCNPJ(value) {
+            return value
+                .replace(/\D/g, '')
+                .replace(/(\d{2})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1/$2')
+                .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+        }
+
+        function formatPhone(value) {
+            return value
+                .replace(/\D/g, '')
+                .replace(/(\d{2})(\d)/, '($1) $2')
+                .replace(/(\d{5})(\d{4})$/, '$1-$2');
+        }
+
+        function validateCNPJ(cnpj) {
+            cnpj = cnpj.replace(/[^\d]/g, '');
+            if (cnpj.length !== 14) return false;
+            if (/^(\d)\1+$/.test(cnpj)) return false;
+
+            let sum = 0;
+            let weight = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            for (let i = 0; i < 12; i++) {
+                sum += parseInt(cnpj[i]) * weight[i];
+            }
+            let remainder = sum % 11;
+            let digit1 = remainder < 2 ? 0 : 11 - remainder;
+
+            sum = 0;
+            weight = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            for (let i = 0; i < 13; i++) {
+                sum += parseInt(cnpj[i]) * weight[i];
+            }
+            remainder = sum % 11;
+            let digit2 = remainder < 2 ? 0 : 11 - remainder;
+
+            return parseInt(cnpj[12]) === digit1 && parseInt(cnpj[13]) === digit2;
+        }
+
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            let feedback = [];
+
+            if (password.length >= 8) strength++;
+            else feedback.push('Pelo menos 8 caracteres');
+
+            if (/[a-z]/.test(password)) strength++;
+            else feedback.push('Letra minúscula');
+
+            if (/[A-Z]/.test(password)) strength++;
+            else feedback.push('Letra maiúscula');
+
+            if (/\d/.test(password)) strength++;
+            else feedback.push('Número');
+
+            if (/[^a-zA-Z\d]/.test(password)) strength++;
+            else feedback.push('Caractere especial');
+
+            return { strength, feedback };
+        }
+
+        // Event listeners for formatting
+        document.getElementById('cnpj').addEventListener('input', function(e) {
+            e.target.value = formatCNPJ(e.target.value);
+        });
+
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            e.target.value = formatPhone(e.target.value);
+        });
+
+        // Password strength indicator
+        document.getElementById('senha').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthElement = document.getElementById('password-strength');
+            const fillElement = document.getElementById('strength-fill');
+            const textElement = document.getElementById('strength-text');
+
+            if (password.length > 0) {
+                strengthElement.style.display = 'block';
+                const { strength, feedback } = checkPasswordStrength(password);
+
+                const percentage = (strength / 5) * 100;
+                fillElement.style.width = percentage + '%';
+
+                fillElement.className = 'strength-fill';
+                if (strength <= 2) {
+                    fillElement.classList.add('strength-weak');
+                    textElement.textContent = 'Fraca: ' + feedback.join(', ');
+                    textElement.style.color = '#ff6b6b';
+                } else if (strength <= 3) {
+                    fillElement.classList.add('strength-medium');
+                    textElement.textContent = 'Média: ' + feedback.join(', ');
+                    textElement.style.color = '#ffc107';
+                } else {
+                    fillElement.classList.add('strength-strong');
+                    textElement.textContent = 'Forte';
+                    textElement.style.color = '#28a745';
+                }
+            } else {
+                strengthElement.style.display = 'none';
+            }
+        });
+
+        // File validation
+        document.getElementById('logo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) { // 2MB
+                    alert('Logo deve ter no máximo 2MB');
+                    e.target.value = '';
+                }
+                if (!file.type.startsWith('image/')) {
+                    alert('Apenas imagens são permitidas');
+                    e.target.value = '';
+                }
+            }
+        });
+
+        document.getElementById('fotos').addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 6) {
+                alert('Máximo de 6 fotos permitidas');
+                e.target.value = '';
+                return;
+            }
+            for (let file of files) {
+                if (file.size > 5 * 1024 * 1024) { // 5MB
+                    alert('Cada foto deve ter no máximo 5MB');
+                    e.target.value = '';
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    alert('Apenas imagens são permitidas');
+                    e.target.value = '';
+                    return;
+                }
+            }
+        });
+
+        // Form submission
+        document.getElementById('companyForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            if (form.password.value !== form.passwordConfirm.value) {
-                alert('As senhas não coincidem.');
+            if (!validateForm()) {
                 return;
             }
 
-            const formData = new FormData(form);
+            const submitBtn = document.getElementById('submitBtn');
+            setLoadingState(submitBtn, true);
+
+            const formData = new FormData();
+            formData.append('tipo', 'empresa');
+            formData.append('nome', document.getElementById('nomeEmpresa').value.trim());
+            formData.append('email', document.getElementById('email').value.trim());
+            formData.append('telefone', document.getElementById('telefone').value.trim());
+            formData.append('endereco', document.getElementById('endereco').value.trim());
+            formData.append('cnpj', document.getElementById('cnpj').value.replace(/[^\d]/g, ''));
+            formData.append('categoria', document.getElementById('categoria').value);
+            formData.append('descricao', document.getElementById('descricao').value.trim());
+            formData.append('site', document.getElementById('site').value.trim());
+            formData.append('instagram', document.getElementById('instagram').value.trim());
+            formData.append('facebook', document.getElementById('facebook').value.trim());
+            formData.append('senha', document.getElementById('senha').value);
+
+            // Add files
+            const logoFile = document.getElementById('logo').files[0];
+            if (logoFile) {
+                formData.append('logo', logoFile);
+            }
+
+            const fotosFiles = document.getElementById('fotos').files;
+            for (let i = 0; i < fotosFiles.length; i++) {
+                formData.append('fotos', fotosFiles[i]);
+            }
 
             try {
                 const response = await fetch('/api/auth/register', {
@@ -92,22 +392,138 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    alert('Cadastro realizado com sucesso! Aguarde aprovação do Master Admin.');
-                    window.location.href = 'login.html';
+                    setLoadingState(submitBtn, false);
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Empresa cadastrada!';
+                    submitBtn.style.background = '#28a745';
+
+                    setTimeout(() => {
+                        alert('Empresa cadastrada com sucesso! Aguarde aprovação do administrador.');
+                        window.location.href = 'login.html';
+                    }, 1000);
                 } else {
+                    setLoadingState(submitBtn, false);
                     alert('Erro: ' + data.message);
                 }
             } catch (error) {
+                setLoadingState(submitBtn, false);
                 alert('Erro ao cadastrar empresa. Tente novamente mais tarde.');
                 console.error(error);
             }
         });
-    </script>
 
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
-        </div>
-    </footer>
+        // Password toggle function
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(inputId + '-icon');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+
+            // Required fields validation
+            const requiredFields = [
+                { id: 'nomeEmpresa', name: 'Nome da empresa' },
+                { id: 'categoria', name: 'Categoria' },
+                { id: 'email', name: 'E-mail' },
+                { id: 'telefone', name: 'Telefone' },
+                { id: 'endereco', name: 'Endereço' },
+                { id: 'cnpj', name: 'CNPJ' },
+                { id: 'senha', name: 'Senha' },
+                { id: 'confirmarSenha', name: 'Confirmação de senha' },
+                { id: 'logo', name: 'Logo' }
+            ];
+
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field.id);
+                if (!element.value.trim()) {
+                    showFormError(element, field.name + ' é obrigatório');
+                    isValid = false;
+                } else {
+                    hideFormError(element);
+                }
+            });
+
+            // Email validation
+            const email = document.getElementById('email');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email.value.trim() && !emailRegex.test(email.value)) {
+                showFormError(email, 'E-mail inválido');
+                isValid = false;
+            }
+
+            // CNPJ validation
+            const cnpj = document.getElementById('cnpj');
+            if (cnpj.value && !validateCNPJ(cnpj.value)) {
+                showFormError(cnpj, 'CNPJ inválido');
+                isValid = false;
+            }
+
+            // Phone validation
+            const telefone = document.getElementById('telefone');
+            const telefoneRegex = /^\(\d{2}\) \d{5}-\d{4}$/;
+            if (telefone.value && !telefoneRegex.test(telefone.value)) {
+                showFormError(telefone, 'Telefone inválido');
+                isValid = false;
+            }
+
+            // Password validation
+            const senha = document.getElementById('senha');
+            const confirmarSenha = document.getElementById('confirmarSenha');
+            if (senha.value && senha.value.length < 6) {
+                showFormError(senha, 'Senha deve ter pelo menos 6 caracteres');
+                isValid = false;
+            } else if (senha.value !== confirmarSenha.value) {
+                showFormError(confirmarSenha, 'As senhas não coincidem');
+                isValid = false;
+            }
+
+            // Terms validation
+            const terms = document.getElementById('terms');
+            if (!terms.checked) {
+                alert('Você deve aceitar os termos de uso');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Utility functions
+        function showFormError(element, message) {
+            const errorDiv = element.parentElement.querySelector('.error-message');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            }
+            element.style.borderColor = '#ff6b6b';
+        }
+
+        function hideFormError(element) {
+            const errorDiv = element.parentElement.querySelector('.error-message');
+            if (errorDiv) {
+                errorDiv.textContent = '';
+                errorDiv.style.display = 'none';
+            }
+            element.style.borderColor = 'rgba(255, 215, 0, 0.3)';
+        }
+
+        function setLoadingState(button, loading) {
+            if (loading) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cadastrando...';
+            } else {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-building"></i> Cadastrar Empresa';
+            }
+        }
+    </script>
 </body>
 </html>

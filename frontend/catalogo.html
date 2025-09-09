@@ -1,123 +1,179 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Catálogo de Empresas - Tem de Tudo</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 </head>
-<body class="form-page">
-    <!--#include file="includes/header.html" -->
-
-    <main class="main">
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="container">
-                <h2>Encontre as Melhores Empresas</h2>
-                <p>Descubra estabelecimentos incríveis perto de você</p>
-                
-                <!-- Barra de Busca -->
-                <div class="search-bar" style="max-width: 800px; margin: 2rem auto;">
-                    <input type="text" id="searchInput" placeholder="Buscar empresas, categorias..." style="flex: 2;">
-                    <select id="categoryFilter" style="flex: 1;">
-                        <option value="">Todas categorias</option>
-                        <option value="alimentacao">Alimentação</option>
-                        <option value="varejo">Varejo</option>
-                        <option value="servicos">Serviços</option>
-                        <option value="saude">Saúde</option>
-                        <option value="educacao">Educação</option>
-                        <option value="beleza">Beleza</option>
-                        <option value="entretenimento">Entretenimento</option>
-                    </select>
-                    <select id="cityFilter" style="flex: 1;">
-                        <option value="">Todas cidades</option>
-                        <!-- Cidades serão carregadas via JS -->
-                    </select>
-                    <button class="btn btn-primary" onclick="searchCompanies()">
-                        <i class="fas fa-search"></i> Buscar
-                    </button>
-                </div>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-store"></i> Tem de Tudo</h1>
             </div>
-        </section>
+            <nav class="nav">
+                <a href="index.html">Início</a>
+                <a href="catalogo.html" class="active">Empresas</a>
+                <a href="login.html">Entrar</a>
+                <a href="cadastro-usuario.html">Cadastrar</a>
+            </nav>
+        </div>
+    </header>
 
-        <!-- Filtros Avançados -->
-        <section class="features" style="background: #f8f9fa; padding: 2rem 0;">
-            <div class="container">
-                <div class="filters-grid">
-                    <div class="filter-group">
-                        <label>Ordenar por:</label>
-                        <select id="sortFilter" onchange="searchCompanies()">
-                            <option value="relevancia">Relevância</option>
-                            <option value="nota">Melhor Avaliação</option>
-                            <option value="proximo">Mais Próximo</option>
-                            <option value="entrega">Menor Tempo de Entrega</option>
-                            <option value="taxa">Menor Taxa de Entrega</option>
-                        </select>
-                    </div>
-                    
-                    <div class="filter-group">
-                        <label>Aberto agora:</label>
-                        <input type="checkbox" id="openNowFilter" onchange="searchCompanies()">
-                    </div>
-                    
-                    <div class="filter-group">
-                        <label>Entrega grátis:</label>
-                        <input type="checkbox" id="freeDeliveryFilter" onchange="searchCompanies()">
-                    </div>
-                    
-                    <div class="filter-group">
-                        <label>Com desconto:</label>
-                        <input type="checkbox" id="discountFilter" onchange="searchCompanies()">
-                    </div>
-                </div>
-            </div>
-        </section>
+    <main class="main" style="padding: 2rem 1rem;">
+        <h2>Empresas Cadastradas</h2>
+        <div class="search-filter" style="max-width: 800px; margin: 1rem auto; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" id="searchInput" placeholder="Buscar empresas..." style="flex: 2; padding: 0.5rem; font-size: 1rem;" />
+            <select id="categoryFilter" style="flex: 1; padding: 0.5rem; font-size: 1rem;">
+                <option value="">Todas as categorias</option>
+                <option value="alimentacao">Alimentação</option>
+                <option value="varejo">Varejo</option>
+                <option value="servicos">Serviços</option>
+                <option value="saude">Saúde</option>
+                <option value="educacao">Educação</option>
+                <option value="beleza">Beleza</option>
+                <option value="entretenimento">Entretenimento</option>
+            </select>
+            <button class="btn btn-primary" onclick="searchCompanies()">Buscar</button>
+        </div>
 
-        <!-- Resultados -->
-        <section class="features">
-            <div class="container">
-                <div id="loading" class="loading" style="display: none; margin: 2rem auto; text-align: center;">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
-                    <p>Carregando empresas...</p>
-                </div>
-
-                <div id="resultsInfo" style="margin-bottom: 2rem; text-align: center;">
-                    <h3 id="resultsCount">0 empresas encontradas</h3>
-                </div>
-
-                <div id="companiesGrid" class="features-grid">
-                    <!-- Empresas serão carregadas aqui via JavaScript -->
-                </div>
-
-                <div id="pagination" style="text-align: center; margin-top: 3rem; display: none;">
-                    <button class="btn btn-secondary" onclick="loadMoreCompanies()">
-                        <i class="fas fa-plus"></i> Carregar Mais
-                    </button>
-                </div>
-
-                <div id="noResults" style="text-align: center; display: none;">
-                    <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
-                    <h3>Nenhuma empresa encontrada</h3>
-                    <p>Tente ajustar os filtros de busca</p>
-                </div>
-            </div>
+        <section id="companiesList" class="companies-list" style="display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 1.5rem; max-width: 1200px; margin: 2rem auto;">
+            <!-- Empresas serão carregadas aqui via JS -->
         </section>
     </main>
 
-    <!-- Modal de Detalhes da Empresa -->
-    <div id="companyModal" class="modal">
-        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
-            <span class="close" onclick="closeModal('companyModal')">&times;</span>
-            <div id="companyDetails">
-                <!-- Detalhes da empresa serão carregados aqui -->
-            </div>
-        </div>
-    </div>
+    <footer class="footer" style="text-align: center; padding: 1rem; background: #8b5cf6; color: white; margin-top: 2rem;">
+        &copy; 2025 Tem de Tudo. Todos os direitos reservados.
+    </footer>
 
-    <script src="js/main.js"></script>
-    <script src="js/catalogo.js"></script>
+    <script>
+        const companiesData = [
+            {
+                id: 1,
+                nome: "Café do Povo",
+                categoria: "alimentacao",
+                descricao: "Cafeteria tradicional com cafés especiais e doces artesanais.",
+                logo: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80",
+                cidade: "São Paulo"
+            },
+            {
+                id: 2,
+                nome: "Livraria Central",
+                categoria: "educacao",
+                descricao: "Maior livraria da região com livros nacionais e importados.",
+                logo: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=400&q=80",
+                cidade: "São Paulo"
+            },
+            {
+                id: 3,
+                nome: "Academia FitLife",
+                categoria: "saude",
+                descricao: "Academia completa com equipamentos modernos e aulas variadas.",
+                logo: "https://images.unsplash.com/photo-1554284126-1e0a0a7a7a1a?auto=format&fit=crop&w=400&q=80",
+                cidade: "São Paulo"
+            },
+            {
+                id: 4,
+                nome: "Pet Shop Amigo Fiel",
+                categoria: "servicos",
+                descricao: "Tudo para seu pet: rações, acessórios, banho e tosa.",
+                logo: "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=400&q=80",
+                cidade: "São Paulo"
+            },
+            {
+                id: 5,
+                nome: "Restaurante Sabor Caseiro",
+                categoria: "alimentacao",
+                descricao: "Restaurante familiar com pratos da culinária brasileira.",
+                logo: "https://images.unsplash.com/photo-1543352634-0a1a0a7a7a1a?auto=format&fit=crop&w=400&q=80",
+                cidade: "São Paulo"
+            }
+            // Adicione mais empresas conforme necessário
+        ];
 
-    <!--#include file="includes/footer.html" -->
+        function createCompanyCard(company) {
+            const card = document.createElement('article');
+            card.className = 'company-card';
+            card.style = "border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s;";
+            card.onclick = () => {
+                window.location.href = `perfil-empresa.html?id=${company.id}`;
+            };
+
+            const img = document.createElement('img');
+            img.src = company.logo;
+            img.alt = company.nome;
+            img.style = "width: 100%; height: 180px; object-fit: cover;";
+            card.appendChild(img);
+
+            const content = document.createElement('div');
+            content.style = "padding: 1rem;";
+
+            const name = document.createElement('h3');
+            name.textContent = company.nome;
+            name.style = "color: #8b5cf6; margin-bottom: 0.5rem;";
+            content.appendChild(name);
+
+            const category = document.createElement('p');
+            category.textContent = `Categoria: ${company.categoria}`;
+            category.style = "font-weight: 600; margin-bottom: 0.5rem;";
+            content.appendChild(category);
+
+            const city = document.createElement('p');
+            city.textContent = `Cidade: ${company.cidade}`;
+            city.style = "margin-bottom: 0.5rem;";
+            content.appendChild(city);
+
+            const description = document.createElement('p');
+            description.textContent = company.descricao;
+            description.style = "font-size: 0.9rem; color: #555;";
+            content.appendChild(description);
+
+            const button = document.createElement('button');
+            button.textContent = "Saiba Mais";
+            button.className = "btn btn-primary";
+            button.style = "margin-top: 1rem;";
+            button.onclick = (e) => {
+                e.stopPropagation();
+                window.location.href = `perfil-empresa.html?id=${company.id}`;
+            };
+            content.appendChild(button);
+
+            card.appendChild(content);
+
+            return card;
+        }
+
+        function renderCompanies(companies) {
+            const container = document.getElementById('companiesList');
+            container.innerHTML = '';
+            if (companies.length === 0) {
+                container.innerHTML = '<p>Nenhuma empresa encontrada.</p>';
+                return;
+            }
+            companies.forEach(company => {
+                container.appendChild(createCompanyCard(company));
+            });
+        }
+
+        function searchCompanies() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            const filtered = companiesData.filter(company => {
+                const matchesName = company.nome.toLowerCase().includes(searchTerm);
+                const matchesCategory = category === '' || company.categoria === category;
+                return matchesName && matchesCategory;
+            });
+
+            renderCompanies(filtered);
+        }
+
+        // Inicializar lista completa
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCompanies(companiesData);
+        });
+    </script>
 </body>
 </html>

@@ -119,8 +119,85 @@ const rejectUser = async (req, res) => {
     }
 };
 
+// Atualizar perfil do usuário
+const updateUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const updates = req.body;
+
+        const user = await User.findByPk(id);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'Usuário não encontrado'
+            });
+        }
+
+        // Verificar se o usuário logado é o próprio usuário ou master
+        if (req.user.tipo !== 'master' && req.user.id !== parseInt(id)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Acesso negado'
+            });
+        }
+
+        // Campos sensíveis que só o master pode alterar
+        const sensitiveFields = ['cpf', 'status', 'email', 'tipo'];
+        const isMaster = req.user.tipo === 'master';
+
+        // Filtrar campos sensíveis se não for master
+        if (!isMaster) {
+            sensitiveFields.forEach(field => {
+                if (updates.hasOwnProperty(field)) {
+                    return res.status(403).json({
+                        success: false,
+                        message: `Campo ${field} só pode ser alterado pelo administrador master`
+                    });
+                }
+            });
+        }
+
+        // Campos permitidos para atualização
+        const allowedFields = [
+            'nome', 'telefone', 'endereco', 'data_nascimento',
+            'genero', 'foto_perfil'
+        ];
+
+        // Filtrar apenas campos permitidos
+        const filteredUpdates = {};
+        Object.keys(updates).forEach(key => {
+            if (allowedFields.includes(key) || (isMaster && sensitiveFields.includes(key))) {
+                filteredUpdates[key] = updates[key];
+            }
+        });
+
+        if (Object.keys(filteredUpdates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Nenhum campo válido para atualização'
+            });
+        }
+
+        await user.update(filteredUpdates);
+
+        res.json({
+            success: true,
+            message: 'Usuário atualizado com sucesso',
+            data: user
+        });
+
+    } catch (error) {
+        console.error('Erro ao atualizar usuário:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro interno do servidor'
+        });
+    }
+};
+
 module.exports = {
     listUsers,
     approveUser,
-    rejectUser
+    rejectUser,
+    updateUser
 };

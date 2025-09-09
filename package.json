@@ -1,0 +1,15 @@
+{
+  "name": "tem-de-tudo",
+  "version": "1.0.0",
+  "description": "Sistema de fidelidade Tem de Tudo",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "cd backend && npm run dev",
+    "dev": "cd backend && npm run dev",
+    "install-backend": "cd backend && npm install",
+    "install-all": "npm install && cd backend && npm install"
+  },
+  "keywords": ["fidelidade", "pontos", "qr-code", "mercado-pago"],
+  "author": "Marcus",
+  "license": "ISC"
+}

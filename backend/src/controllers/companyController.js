@@ -190,7 +190,44 @@ const updateCompany = async (req, res) => {
             });
         }
 
-        await company.update(updates);
+        // Campos sensíveis que só o master pode alterar
+        const sensitiveFields = ['cnpj', 'status', 'email'];
+        const isMaster = req.user.tipo === 'master';
+
+        // Filtrar campos sensíveis se não for master
+        if (!isMaster) {
+            sensitiveFields.forEach(field => {
+                if (updates.hasOwnProperty(field)) {
+                    return res.status(403).json({
+                        success: false,
+                        message: `Campo ${field} só pode ser alterado pelo administrador master`
+                    });
+                }
+            });
+        }
+
+        // Campos permitidos para atualização
+        const allowedFields = [
+            'nome', 'categoria', 'endereco', 'telefone', 'descricao',
+            'site', 'instagram', 'facebook', 'logo', 'fotos'
+        ];
+
+        // Filtrar apenas campos permitidos
+        const filteredUpdates = {};
+        Object.keys(updates).forEach(key => {
+            if (allowedFields.includes(key) || (isMaster && sensitiveFields.includes(key))) {
+                filteredUpdates[key] = updates[key];
+            }
+        });
+
+        if (Object.keys(filteredUpdates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Nenhum campo válido para atualização'
+            });
+        }
+
+        await company.update(filteredUpdates);
 
         res.json({
             success: true,
