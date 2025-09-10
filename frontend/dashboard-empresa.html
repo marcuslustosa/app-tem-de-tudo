@@ -8,7 +8,23 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <!--#include file="includes/header.html" -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <h1><i class="fas fa-star"></i> Tem de Tudo</h1>
+                </a>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Início</a>
+                <a href="catalogo.html">Catálogo</a>
+                <a href="sobre.html">Sobre</a>
+                <a href="contato.html">Contato</a>
+                <a href="login.html">Entrar</a>
+                <a href="cadastro-usuario.html">Cadastrar</a>
+            </nav>
+        </div>
+    </header>
 
     <main class="main">
         <section class="hero">
@@ -71,23 +87,98 @@
         <div class="modal-content">
             <span class="close" onclick="fecharModal('qrModal')">&times;</span>
             <h2>Seu QR Code</h2>
-            <img src="https://via.placeholder.com/300x300?text=QR+Code" alt="QR Code da Empresa" style="max-width: 100%; height: auto;" />
+            <img id="qrCodeImage" src="https://via.placeholder.com/300x300?text=QR+Code" alt="QR Code da Empresa" style="max-width: 100%; height: auto;" />
             <button class="btn btn-primary" onclick="baixarQRCode()">Baixar QR Code</button>
         </div>
     </div>
 
     <script src="js/main.js"></script>
     <script>
-        function mostrarQRCode() {
-            document.getElementById('qrModal').style.display = 'block';
+        let qrCodeData = null;
+
+        async function mostrarQRCode() {
+            try {
+                const response = await fetch('/api/qrcodes/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({
+                        empresa_id: await getCurrentCompanyId()
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    qrCodeData = data.data;
+                    document.getElementById('qrCodeImage').src = data.data.qr_code_base64;
+                    document.getElementById('qrModal').style.display = 'block';
+                } else {
+                    alert('Erro ao gerar QR Code: ' + data.message);
+                }
+            } catch (error) {
+                alert('Erro ao gerar QR Code.');
+                console.error(error);
+            }
+        }
+
+        async function getCurrentCompanyId() {
+            try {
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const data = await response.json();
+                if (data.success && data.data.tipo === 'empresa') {
+                    // Buscar empresa pelo email do usuário
+                    const companyResponse = await fetch('/api/companies?email=' + encodeURIComponent(data.data.email));
+                    const companyData = await companyResponse.json();
+                    if (companyData.success && companyData.data.length > 0) {
+                        return companyData.data[0].id;
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao obter ID da empresa:', error);
+            }
+            return null;
         }
 
         function fecharModal(modalId) {
             document.getElementById(modalId).style.display = 'none';
         }
 
-        function baixarQRCode() {
-            alert('QR Code baixado com sucesso!');
+        async function baixarQRCode() {
+            if (!qrCodeData) {
+                alert('QR Code não gerado ainda.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/qrcodes/download/' + qrCodeData.company.id, {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `qr-code-${qrCodeData.company.nome}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Erro ao baixar QR Code.');
+                }
+            } catch (error) {
+                alert('Erro ao baixar QR Code.');
+                console.error(error);
+            }
         }
 
         function verRelatorios() {
@@ -95,15 +186,88 @@
         }
 
         // Carregar dados da empresa
+        async function carregarDadosEmpresa() {
+            try {
+                const companyId = await getCurrentCompanyId();
+                if (!companyId) return;
+
+                // Carregar dados da empresa
+                const companyResponse = await fetch('/api/companies/' + companyId, {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const companyData = await companyResponse.json();
+                if (companyData.success) {
+                    document.getElementById('avaliacaoMedia').textContent = companyData.data.nota_media || '0.0';
+                    document.getElementById('clientesAtivos').textContent = companyData.data.total_avaliacoes || '0';
+                }
+
+                // Carregar estatísticas de vendas
+                const statsResponse = await fetch('/api/transactions?empresa_id=' + companyId, {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const statsData = await statsResponse.json();
+                if (statsData.success) {
+                    // Calcular vendas de hoje e semana
+                    const hoje = new Date();
+                    const semanaPassada = new Date(hoje.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+                    let vendasHoje = 0;
+                    let vendasSemana = 0;
+
+                    statsData.data.forEach(transaction => {
+                        const dataTransacao = new Date(transaction.data_transacao);
+                        if (dataTransacao.toDateString() === hoje.toDateString()) {
+                            vendasHoje += parseFloat(transaction.valor);
+                        }
+                        if (dataTransacao >= semanaPassada) {
+                            vendasSemana += parseFloat(transaction.valor);
+                        }
+                    });
+
+                    document.getElementById('vendasHoje').textContent = vendasHoje.toFixed(2);
+                    document.getElementById('vendasSemana').textContent = vendasSemana.toFixed(2);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados da empresa:', error);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
-            // Simulação de dados
-            document.getElementById('vendasHoje').textContent = '245.50';
-            document.getElementById('vendasSemana').textContent = '1250.00';
-            document.getElementById('clientesAtivos').textContent = '89';
-            document.getElementById('avaliacaoMedia').textContent = '4.8';
+            carregarDadosEmpresa();
         });
     </script>
 
-    <!--#include file="includes/footer.html" -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <h1><i class="fas fa-star"></i> Tem de Tudo</h1>
+                    </a>
+                </div>
+                <nav class="footer-nav">
+                    <a href="index.html">Início</a>
+                    <a href="catalogo.html">Catálogo</a>
+                    <a href="sobre.html">Sobre</a>
+                    <a href="contato.html">Contato</a>
+                    <a href="login.html">Entrar</a>
+                    <a href="cadastro-usuario.html">Cadastrar</a>
+                </nav>
+                <div class="social-links">
+                    <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2025 Tem de Tudo. Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>

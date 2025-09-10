@@ -51,6 +51,10 @@ function debounce(func, wait) {
 async function loadCities() {
     try {
         const response = await fetch('/api/companies/cities');
+        if (!response.ok) {
+            // Não exibir erro se endpoint não existir
+            return;
+        }
         const data = await response.json();
         
         if (data.success) {
@@ -68,43 +72,66 @@ async function loadCities() {
 }
 
 // Buscar empresas
-async function searchCompanies() {
-    currentPage = 1;
-    hasMore = true;
-    
-    // Coletar filtros
-    currentFilters = {
-        search: document.getElementById('searchInput').value,
-        category: document.getElementById('categoryFilter').value,
-        city: document.getElementById('cityFilter').value,
-        sort: document.getElementById('sortFilter').value,
-        openNow: document.getElementById('openNowFilter').checked,
-        freeDelivery: document.getElementById('freeDeliveryFilter').checked,
-        discount: document.getElementById('discountFilter').checked
-    };
-    
+function searchCompanies() {
+    // Validar existência dos elementos antes de acessar valores
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const cityFilter = document.getElementById('cityFilter');
+    const freeDeliveryFilter = document.getElementById('freeDeliveryFilter');
+    const discountFilter = document.getElementById('discountFilter');
+
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+    const category = categoryFilter ? categoryFilter.value : '';
+    const city = cityFilter ? cityFilter.value : '';
+    const freeDelivery = freeDeliveryFilter ? freeDeliveryFilter.checked : false;
+    const discount = discountFilter ? discountFilter.checked : false;
+
     // Mostrar loading
     showLoading(true);
-    document.getElementById('companiesGrid').innerHTML = '';
     document.getElementById('pagination').style.display = 'none';
     document.getElementById('noResults').style.display = 'none';
-    
-    try {
-        await loadCompanies();
-    } catch (error) {
-        console.error('Erro na busca:', error);
-        showAlert('Erro ao buscar empresas', 'error');
-    } finally {
+    document.getElementById('errorLoading').style.display = 'none';
+
+    // Simular delay para loading
+    setTimeout(() => {
+        const cards = document.querySelectorAll('.features-grid .card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const title = card.querySelector('h3').textContent.toLowerCase();
+            const description = card.querySelector('p').textContent.toLowerCase();
+            const categorySpan = card.querySelector('.category');
+            const cardCategory = categorySpan ? categorySpan.textContent.toLowerCase() : '';
+
+            // Normalizar strings para comparação
+            const normalize = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            const matchesSearch = searchTerm === '' || normalize(title).includes(normalize(searchTerm)) || normalize(description).includes(normalize(searchTerm));
+            const matchesCategory = category === '' || normalize(cardCategory).includes(normalize(category));
+
+            const isVisible = matchesSearch && matchesCategory;
+
+            card.style.display = isVisible ? 'block' : 'none';
+            if (isVisible) visibleCount++;
+        });
+
+        // Atualizar contador de resultados
+        updateResultsInfo(visibleCount);
+
+        // Mostrar "nenhum resultado" se necessário
+        document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+
+        // Esconder loading
         showLoading(false);
-    }
+    }, 300);
 }
 
 // Carregar empresas
 async function loadCompanies() {
     if (isLoading || !hasMore) return;
-    
+
     isLoading = true;
-    
+
     try {
         // Construir query string
         const params = new URLSearchParams({
@@ -112,25 +139,33 @@ async function loadCompanies() {
             limit: 12,
             ...currentFilters
         });
-        
+
         const response = await fetch(`/api/companies/search?${params}`);
+        if (!response.ok) {
+            // Não mostrar erro na primeira carga para evitar poluir a interface
+            // Apenas log no console
+            console.error('Erro ao carregar empresas:', response.status);
+            isLoading = false;
+            return;
+        }
         const data = await response.json();
-        
+
         if (data.success) {
             displayCompanies(data.data.companies);
             updateResultsInfo(data.data.total);
-            
+
             // Verificar se há mais páginas
             hasMore = currentPage * 12 < data.data.total;
             document.getElementById('pagination').style.display = hasMore ? 'block' : 'none';
-            
+
             currentPage++;
         } else {
             showAlert(data.message, 'error');
         }
     } catch (error) {
         console.error('Erro ao carregar empresas:', error);
-        showAlert('Erro ao carregar empresas', 'error');
+        // Não mostrar erro para não incomodar o usuário
+        // showAlert('Erro ao carregar empresas', 'error');
     } finally {
         isLoading = false;
     }
@@ -370,7 +405,7 @@ function displayCompanyModal(company) {
                 
                 ${window.currentUser ? `
                     <button class="btn btn-secondary" onclick="toggleFavorite(${company.id})">
-                        <i class="fas fa-heart"></i> Favoritar
+                        <i class="fas fa-heart"></i>
                     </button>
                 ` : ''}
             </div>

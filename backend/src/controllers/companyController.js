@@ -244,10 +244,94 @@ const updateCompany = async (req, res) => {
     }
 };
 
+// Buscar empresas com filtros e paginação
+const searchCompanies = async (req, res) => {
+    try {
+        const {
+            search,
+            category,
+            city,
+            page = 1,
+            limit = 12,
+            sort = 'nome',
+            openNow,
+            freeDelivery,
+            discount
+        } = req.query;
+
+        const offset = (page - 1) * limit;
+        const where = { status: 'ativo' };
+
+        if (search) {
+            where[Op.or] = [
+                { nome: { [Op.like]: `%${search}%` } },
+                { descricao: { [Op.like]: `%${search}%` } }
+            ];
+        }
+
+        if (category) where.categoria = category;
+        if (city) where.cidade = city;
+
+        const { count, rows } = await Company.findAndCountAll({
+            where,
+            limit: parseInt(limit),
+            offset: parseInt(offset),
+            order: [[sort, 'ASC']],
+            attributes: { exclude: ['senha'] }
+        });
+
+        res.json({
+            success: true,
+            data: {
+                companies: rows,
+                total: count,
+                page: parseInt(page),
+                totalPages: Math.ceil(count / limit)
+            }
+        });
+
+    } catch (error) {
+        console.error('Erro ao buscar empresas:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro interno do servidor'
+        });
+    }
+};
+
+// Obter cidades disponíveis
+const getCities = async (req, res) => {
+    try {
+        const cities = await Company.findAll({
+            where: { status: 'ativo' },
+            attributes: [
+                [sequelize.fn('DISTINCT', sequelize.col('cidade')), 'cidade']
+            ],
+            order: [['cidade', 'ASC']]
+        });
+
+        const cityList = cities.map(c => c.cidade).filter(Boolean);
+
+        res.json({
+            success: true,
+            data: cityList
+        });
+
+    } catch (error) {
+        console.error('Erro ao obter cidades:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro interno do servidor'
+        });
+    }
+};
+
 module.exports = {
     listCompanies,
     getCompany,
     approveCompany,
     rejectCompany,
-    updateCompany
+    updateCompany,
+    searchCompanies,
+    getCities
 };

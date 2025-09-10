@@ -4,12 +4,20 @@
   "description": "Sistema de fidelidade Tem de Tudo",
   "main": "backend/src/server.js",
   "scripts": {
-    "start": "cd backend && npm run dev",
-    "dev": "cd backend && npm run dev",
+    "start": "concurrently \"npm run start-backend\" \"npm run start-frontend\"",
+    "dev": "concurrently \"npm run dev-backend\" \"npm run dev-frontend\"",
+    "start-backend": "cd backend && npm start",
+    "dev-backend": "cd backend && npm run dev",
+    "start-frontend": "cd frontend && python -m http.server 3000",
+    "dev-frontend": "cd frontend && python -m http.server 3000",
     "install-backend": "cd backend && npm install",
-    "install-all": "npm install && cd backend && npm install"
+    "install-frontend": "cd frontend && npm install",
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install"
   },
   "keywords": ["fidelidade", "pontos", "qr-code", "mercado-pago"],
   "author": "Marcus",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
 }

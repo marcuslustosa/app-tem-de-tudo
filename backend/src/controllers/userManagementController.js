@@ -36,6 +36,8 @@ const listUsers = async (req, res) => {
 };
 
 // Aprovar usuário (apenas master)
+const { sendSmsNotification } = require('../services/notificationService');
+
 const approveUser = async (req, res) => {
     try {
         const { id } = req.params;
@@ -57,6 +59,16 @@ const approveUser = async (req, res) => {
 
         user.status = 'ativo';
         await user.save();
+
+        // Enviar notificação SMS ao usuário aprovado
+        if (user.telefone) {
+            const message = `Olá ${user.nome}, seu cadastro foi aprovado pelo administrador. Bem-vindo ao Tem de Tudo!`;
+            try {
+                await sendSmsNotification(user.telefone, message);
+            } catch (smsError) {
+                console.error('Erro ao enviar SMS:', smsError);
+            }
+        }
 
         res.json({
             success: true,

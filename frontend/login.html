@@ -5,125 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login - Tem de Tudo</title>
     <link rel="stylesheet" href="css/style.css" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 </head>
-<body class="form-page">
+<body>
     <!-- Header -->
-    <?php include 'includes/header.html'; ?>
-
-    <main class="main" style="max-width: 500px; margin: 5rem auto 2rem auto; padding: 1rem;">
-        <h2>Entrar na sua conta</h2>
-
-        <!-- Toggle entre Usuário e Empresa -->
-        <div style="display: flex; margin-bottom: 2rem; background: #f8f9fa; border-radius: 25px; padding: 0.25rem;">
-            <button id="userTab" class="btn" style="flex: 1; background: #667eea; color: white; border-radius: 20px;" onclick="switchTab('usuario')">Usuário</button>
-            <button id="companyTab" class="btn" style="flex: 1; background: transparent; color: #667eea;" onclick="switchTab('empresa')">Empresa</button>
+<header class="header" style="position: sticky; top: 0; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1000;">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem;">
+        <div class="logo" style="flex: 1;">
+            <a href="index.html">
+                <img src="assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 200px; width: 200px;">
+            </a>
         </div>
+        <nav class="nav" style="flex: 2; display: flex; justify-content: center; gap: 2rem; font-weight: 600; font-size: 16px;">
+            <a href="index.html" style="color: #333; text-decoration: none;">Início</a>
+            <a href="sobre.html" style="color: #333; text-decoration: none;">Sobre</a>
+            <a href="servicos.html" style="color: #333; text-decoration: none;">Serviços</a>
+            <a href="catalogo.html" style="color: #333; text-decoration: none;">Empresas</a>
+            <a href="contato.html" style="color: #333; text-decoration: none;">Contato</a>
+        </nav>
+        <div class="header-buttons" style="flex: 1; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="login.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Login</a>
+            <a href="cadastro-usuario.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Cadastre-se</a>
+        </div>
+    </div>
+</header>
 
+<style>
+.header-buttons a:hover {
+    background-color: #e6c200 !important;
+}
+</style>
+
+    <main class="main" style="max-width: 400px; margin: 5rem auto 2rem auto; padding: 1rem;">
+        <h2>Login</h2>
         <form id="loginForm" method="POST" action="/api/auth/login" novalidate>
-            <input type="hidden" name="tipo" value="usuario" id="tipoInput" />
-
             <div class="form-group">
                 <label for="email">E-mail</label>
                 <input type="email" id="email" name="email" required maxlength="100" />
             </div>
-
             <div class="form-group">
                 <label for="password">Senha</label>
                 <input type="password" id="password" name="password" required minlength="6" />
             </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <label style="display: flex; align-items: center; font-size: 0.9rem;">
-                    <input type="checkbox" id="rememberMe" name="rememberMe" style="margin-right: 0.5rem;" />
-                    Lembrar-me
-                </label>
-                <a href="#" style="color: #667eea; text-decoration: none; font-size: 0.9rem;">Esqueceu a senha?</a>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+            <button type="submit" class="btn btn-primary">Entrar</button>
         </form>
-
-        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e9ecef;">
-            <p style="color: #666; margin-bottom: 1rem;">Não tem uma conta?</p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
-                <a href="cadastro-usuario.html" class="btn btn-secondary">Cadastrar como Usuário</a>
-                <a href="cadastro-empresa.html" class="btn btn-secondary">Cadastrar Empresa</a>
-            </div>
-        </div>
+        <p style="margin-top: 1rem;">Não tem uma conta? <a href="cadastro-usuario.html">Cadastre-se aqui</a></p>
     </main>
 
-    <script>
-        let currentTab = 'usuario';
-
-        function switchTab(tipo) {
-            currentTab = tipo;
-            document.getElementById('tipoInput').value = tipo;
-
-            const userTab = document.getElementById('userTab');
-            const companyTab = document.getElementById('companyTab');
-
-            if (tipo === 'usuario') {
-                userTab.style.background = '#667eea';
-                userTab.style.color = 'white';
-                companyTab.style.background = 'transparent';
-                companyTab.style.color = '#667eea';
-            } else {
-                companyTab.style.background = '#667eea';
-                companyTab.style.color = 'white';
-                userTab.style.background = 'transparent';
-                userTab.style.color = '#667eea';
-            }
-        }
-
-        const form = document.getElementById('loginForm');
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const formData = {
-                tipo: document.getElementById('tipoInput').value,
-                email: form.email.value.trim(),
-                password: form.password.value,
-                rememberMe: form.rememberMe.checked
-            };
-
-            try {
-                const response = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(formData)
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    // Salvar token no localStorage
-                    localStorage.setItem('authToken', data.token);
-                    localStorage.setItem('userType', data.user.tipo);
-                    localStorage.setItem('userData', JSON.stringify(data.user));
-
-                    alert('Login realizado com sucesso!');
-
-                    // Redirecionar baseado no tipo de usuário
-                    if (data.user.tipo === 'usuario') {
-                        window.location.href = 'dashboard-usuario.html';
-                    } else if (data.user.tipo === 'empresa') {
-                        window.location.href = 'dashboard-empresa.html';
-                    } else if (data.user.tipo === 'master') {
-                        window.location.href = 'dashboard-master.html';
-                    }
-                } else {
-                    alert('Erro: ' + data.message);
-                }
-            } catch (error) {
-                alert('Erro ao fazer login. Tente novamente mais tarde.');
-                console.error(error);
-            }
-        });
-    </script>
-
     <!-- Footer -->
-    <?php include 'includes/footer.html'; ?>
+    <div w3-include-html="includes/footer.html"></div>
 </body>
 </html>

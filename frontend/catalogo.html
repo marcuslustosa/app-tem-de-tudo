@@ -3,177 +3,327 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Catálogo de Empresas - Tem de Tudo</title>
+    <title>Tem de Tudo - Catálogo</title>
     <link rel="stylesheet" href="css/style.css" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <div class="logo">
-                <h1><i class="fas fa-store"></i> Tem de Tudo</h1>
+    <!-- Header -->
+<header class="header" style="position: sticky; top: 0; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1000;">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem;">
+        <div class="logo" style="flex: 1;">
+            <a href="index.html">
+                <img src="assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 200px; width: 200px;">
+            </a>
+        </div>
+        <nav class="nav" style="flex: 2; display: flex; justify-content: center; gap: 2rem; font-weight: 600; font-size: 16px;">
+            <a href="index.html" style="color: #333; text-decoration: none;">Início</a>
+            <a href="sobre.html" style="color: #333; text-decoration: none;">Sobre</a>
+            <a href="servicos.html" style="color: #333; text-decoration: none;">Serviços</a>
+            <a href="catalogo.html" style="color: #333; text-decoration: none;">Empresas</a>
+            <a href="contato.html" style="color: #333; text-decoration: none;">Contato</a>
+        </nav>
+        <div class="header-buttons" style="flex: 1; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="login.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Login</a>
+            <a href="cadastro-usuario.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Cadastre-se</a>
+        </div>
+    </div>
+</header>
+
+<style>
+.header-buttons a:hover {
+    background-color: #e6c200 !important;
+}
+</style>
+
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h2>Encontre as Melhores Empresas</h2>
+                <p>Descubra estabelecimentos incríveis perto de você</p>
+
+                <!-- Barra de Busca -->
+                <div class="search-bar" style="max-width: 1000px; margin: 2rem auto; display: flex; gap: 10px; align-items: stretch; position: relative; z-index: 10;">
+                    <input type="text" id="searchInput" placeholder="Buscar empresas, categorias..." style="flex: 3; height: 50px; font-size: 18px; padding: 0 20px; border: 2px solid #FFD700; border-radius: 25px; background: rgba(255, 255, 255, 0.9); color: #333;" />
+                    <select id="categoryFilter" style="flex: 1; height: 50px; font-size: 16px; padding: 0 15px; border: 2px solid #FFD700; border-radius: 25px; background: rgba(255, 255, 255, 0.9); color: #333;">
+                        <option value="">Todas categorias</option>
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="varejo">Varejo</option>
+                        <option value="servicos">Serviços</option>
+                        <option value="saude">Saúde</option>
+                        <option value="educacao">Educação</option>
+                        <option value="beleza">Beleza</option>
+                        <option value="entretenimento">Entretenimento</option>
+                    </select>
+                    <select id="cityFilter" style="flex: 1; height: 50px; font-size: 16px; padding: 0 15px; border: 2px solid #FFD700; border-radius: 25px; background: rgba(255, 255, 255, 0.9); color: #333;">
+                        <option value="">Todas cidades</option>
+                        <!-- Cidades serão carregadas via JS -->
+                    </select>
+                    <button class="btn btn-primary" onclick="searchCompanies()" style="height: 50px; font-size: 16px; padding: 0 25px; border-radius: 25px;">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+                <div class="filter-group">
+                    <input type="checkbox" id="freeDeliveryFilter" onchange="searchCompanies()" />
+                    <label for="freeDeliveryFilter">Entrega grátis</label>
+                </div>
+
+                <div class="filter-group">
+                    <input type="checkbox" id="discountFilter" onchange="searchCompanies()" />
+                    <label for="discountFilter">Com desconto</label>
+                </div>
             </div>
-            <nav class="nav">
-                <a href="index.html">Início</a>
-                <a href="catalogo.html" class="active">Empresas</a>
-                <a href="login.html">Entrar</a>
-                <a href="cadastro-usuario.html">Cadastrar</a>
-            </nav>
-        </div>
-    </header>
+        </section>
 
-    <main class="main" style="padding: 2rem 1rem;">
-        <h2>Empresas Cadastradas</h2>
-        <div class="search-filter" style="max-width: 800px; margin: 1rem auto; display: flex; gap: 1rem; flex-wrap: wrap;">
-            <input type="text" id="searchInput" placeholder="Buscar empresas..." style="flex: 2; padding: 0.5rem; font-size: 1rem;" />
-            <select id="categoryFilter" style="flex: 1; padding: 0.5rem; font-size: 1rem;">
-                <option value="">Todas as categorias</option>
-                <option value="alimentacao">Alimentação</option>
-                <option value="varejo">Varejo</option>
-                <option value="servicos">Serviços</option>
-                <option value="saude">Saúde</option>
-                <option value="educacao">Educação</option>
-                <option value="beleza">Beleza</option>
-                <option value="entretenimento">Entretenimento</option>
-            </select>
-            <button class="btn btn-primary" onclick="searchCompanies()">Buscar</button>
-        </div>
+        <!-- Resultados -->
+        <section class="features">
+            <div class="container">
+                <div id="loading" class="loading" style="display: none; margin: 2rem auto; text-align: center;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                    <p>Carregando empresas...</p>
+                </div>
 
-        <section id="companiesList" class="companies-list" style="display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 1.5rem; max-width: 1200px; margin: 2rem auto;">
-            <!-- Empresas serão carregadas aqui via JS -->
+                <div id="resultsInfo" style="margin-bottom: 2rem; text-align: center;">
+                    <h3 id="resultsCount">0 empresas encontradas</h3>
+                </div>
+
+                <div id="companiesGrid" class="features-grid">
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=200&fit=crop" alt="Restaurante Delícias">
+                        <div class="card-content">
+                            <h3>Restaurante Delícias</h3>
+                            <p>Comida italiana autêntica com ingredientes frescos. Ambiente acolhedor e atendimento excepcional.</p>
+                            <div class="card-meta">
+                                <span class="category">Alimentação</span>
+                                <span class="rating">★★★★☆ (4.5)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=1'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(1)"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=300&h=200&fit=crop" alt="Barbearia Estilo">
+                        <div class="card-content">
+                            <h3>Barbearia Estilo</h3>
+                            <p>Cortes modernos e clássicos. Profissionais experientes com anos de atuação no mercado.</p>
+                            <div class="card-meta">
+                                <span class="category">Beleza</span>
+                                <span class="rating">★★★★★ (5.0)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=2'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(2)"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=200&fit=crop" alt="Supermercado Econômico">
+                        <div class="card-content">
+                            <h3>Supermercado Econômico</h3>
+                            <p>Produtos de qualidade com os melhores preços. Entrega rápida e atendimento personalizado.</p>
+                            <div class="card-meta">
+                                <span class="category">Varejo</span>
+                                <span class="rating">★★★★☆ (4.2)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=3'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(3)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=300&h=200&fit=crop" alt="Clínica Saúde Total">
+                        <div class="card-content">
+                            <h3>Clínica Saúde Total</h3>
+                            <p>Cuidados médicos completos com equipe especializada. Consultas e exames com tecnologia avançada.</p>
+                            <div class="card-meta">
+                                <span class="category">Saúde</span>
+                                <span class="rating">★★★★☆ (4.7)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=4'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(4)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=300&h=200&fit=crop" alt="Escola de Inglês Global">
+                        <div class="card-content">
+                            <h3>Escola de Inglês Global</h3>
+                            <p>Aprenda inglês de forma prática e divertida. Professores nativos e metodologia comprovada.</p>
+                            <div class="card-meta">
+                                <span class="category">Educação</span>
+                                <span class="rating">★★★★★ (4.9)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=5'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(5)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=200&fit=crop" alt="Oficina Mecânica Rápida">
+                        <div class="card-content">
+                            <h3>Oficina Mecânica Rápida</h3>
+                            <p>Serviços de manutenção e reparo automotivo. Peças originais e garantia em todos os serviços.</p>
+                            <div class="card-meta">
+                                <span class="category">Serviços</span>
+                                <span class="rating">★★★★☆ (4.3)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=6'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(6)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&h=200&fit=crop" alt="Padaria Sabor">
+                        <div class="card-content">
+                            <h3>Padaria Sabor</h3>
+                            <p>Pães frescos, bolos e doces artesanais. Ingredientes selecionados para o melhor sabor.</p>
+                            <div class="card-meta">
+                                <span class="category">Alimentação</span>
+                                <span class="rating">★★★★☆ (4.6)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=7'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(7)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=200&fit=crop" alt="Academia FitLife">
+                        <div class="card-content">
+                            <h3>Academia FitLife</h3>
+                            <p>Equipamentos modernos e instrutores qualificados. Programas personalizados para sua saúde.</p>
+                            <div class="card-meta">
+                                <span class="category">Saúde</span>
+                                <span class="rating">★★★★★ (4.8)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=8'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(8)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=300&h=200&fit=crop" alt="Pet Shop Amigo">
+                        <div class="card-content">
+                            <h3>Pet Shop Amigo</h3>
+                            <p>Produtos e serviços para seu pet. Alimentação, higiene e cuidados veterinários.</p>
+                            <div class="card-meta">
+                                <span class="category">Serviços</span>
+                                <span class="rating">★★★★☆ (4.4)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=9'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(9)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=200&fit=crop" alt="Livraria Leitura">
+                        <div class="card-content">
+                            <h3>Livraria Leitura</h3>
+                            <p>Livros, revistas e materiais escolares. Ambiente acolhedor para amantes da leitura.</p>
+                            <div class="card-meta">
+                                <span class="category">Educação</span>
+                                <span class="rating">★★★★☆ (4.5)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=10'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(10)" style="padding: 0.5rem;"><i class="far fa-star" style="font-size: 16px; color: #FFD700;"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&h=200&fit=crop" alt="Farmácia Bem Estar">
+                        <div class="card-content">
+                            <h3>Farmácia Bem Estar</h3>
+                            <p>Medicamentos, higiene e bem-estar. Atendimento farmacêutico qualificado.</p>
+                            <div class="card-meta">
+                                <span class="category">Saúde</span>
+                                <span class="rating">★★★★☆ (4.7)</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="window.location.href='perfil-empresa.html?id=11'">Ver Detalhes</button>
+                                <button class="btn btn-secondary" onclick="toggleFavorite(11)"><i class="far fa-star"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pagination" style="text-align: center; margin-top: 3rem; display: none;">
+                    <button class="btn btn-secondary" onclick="loadMoreCompanies()">
+                        <i class="fas fa-plus"></i> Carregar Mais
+                    </button>
+                </div>
+
+                <div id="noResults" style="text-align: center; display: none;">
+                    <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                    <h3>Nenhuma empresa encontrada</h3>
+                    <p>Tente ajustar os filtros de busca</p>
+                </div>
+                <div id="errorLoading" style="text-align: center; color: red; font-weight: bold; display: none; margin-top: 1rem;">
+                    Erro ao carregar empresas
+                </div>
+            </div>
         </section>
     </main>
 
-    <footer class="footer" style="text-align: center; padding: 1rem; background: #8b5cf6; color: white; margin-top: 2rem;">
+    <!-- Modal de Detalhes da Empresa -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <span class="close" onclick="closeModal('companyModal')">&times;</span>
+            <div id="companyDetails">
+                <!-- Detalhes da empresa serão carregados aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/catalogo.js"></script>
+
+    <!-- Footer -->
+<footer class="footer" style="background-color: #4B0082; color: #fff; padding: 2rem 0;">
+    <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+        <div class="logo" style="flex: 1;">
+            <a href="index.html" style="color: white; text-decoration: none;">
+                <img src="assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 200px; width: 200px;">
+            </a>
+        </div>
+        <nav class="footer-nav" style="flex: 2; display: flex; justify-content: center; gap: 2rem; font-weight: 600;">
+            <a href="index.html" style="color: white; text-decoration: none;">Início</a>
+            <a href="sobre.html" style="color: white; text-decoration: none;">Sobre</a>
+            <a href="servicos.html" style="color: white; text-decoration: none;">Serviços</a>
+            <a href="catalogo.html" style="color: white; text-decoration: none;">Empresas</a>
+            <a href="contato.html" style="color: white; text-decoration: none;">Contato</a>
+        </nav>
+        <div class="social-links" style="flex: 1; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="#" target="_blank" style="color: white; font-size: 1.2rem;"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" target="_blank" style="color: white; font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+            <a href="#" target="_blank" style="color: white; font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+            <a href="#" target="_blank" style="color: white; font-size: 1.2rem;"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem;">
         &copy; 2025 Tem de Tudo. Todos os direitos reservados.
-    </footer>
+    </div>
+</footer>
 
-    <script>
-        const companiesData = [
-            {
-                id: 1,
-                nome: "Café do Povo",
-                categoria: "alimentacao",
-                descricao: "Cafeteria tradicional com cafés especiais e doces artesanais.",
-                logo: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80",
-                cidade: "São Paulo"
-            },
-            {
-                id: 2,
-                nome: "Livraria Central",
-                categoria: "educacao",
-                descricao: "Maior livraria da região com livros nacionais e importados.",
-                logo: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=400&q=80",
-                cidade: "São Paulo"
-            },
-            {
-                id: 3,
-                nome: "Academia FitLife",
-                categoria: "saude",
-                descricao: "Academia completa com equipamentos modernos e aulas variadas.",
-                logo: "https://images.unsplash.com/photo-1554284126-1e0a0a7a7a1a?auto=format&fit=crop&w=400&q=80",
-                cidade: "São Paulo"
-            },
-            {
-                id: 4,
-                nome: "Pet Shop Amigo Fiel",
-                categoria: "servicos",
-                descricao: "Tudo para seu pet: rações, acessórios, banho e tosa.",
-                logo: "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?auto=format&fit=crop&w=400&q=80",
-                cidade: "São Paulo"
-            },
-            {
-                id: 5,
-                nome: "Restaurante Sabor Caseiro",
-                categoria: "alimentacao",
-                descricao: "Restaurante familiar com pratos da culinária brasileira.",
-                logo: "https://images.unsplash.com/photo-1543352634-0a1a0a7a7a1a?auto=format&fit=crop&w=400&q=80",
-                cidade: "São Paulo"
-            }
-            // Adicione mais empresas conforme necessário
-        ];
-
-        function createCompanyCard(company) {
-            const card = document.createElement('article');
-            card.className = 'company-card';
-            card.style = "border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s;";
-            card.onclick = () => {
-                window.location.href = `perfil-empresa.html?id=${company.id}`;
-            };
-
-            const img = document.createElement('img');
-            img.src = company.logo;
-            img.alt = company.nome;
-            img.style = "width: 100%; height: 180px; object-fit: cover;";
-            card.appendChild(img);
-
-            const content = document.createElement('div');
-            content.style = "padding: 1rem;";
-
-            const name = document.createElement('h3');
-            name.textContent = company.nome;
-            name.style = "color: #8b5cf6; margin-bottom: 0.5rem;";
-            content.appendChild(name);
-
-            const category = document.createElement('p');
-            category.textContent = `Categoria: ${company.categoria}`;
-            category.style = "font-weight: 600; margin-bottom: 0.5rem;";
-            content.appendChild(category);
-
-            const city = document.createElement('p');
-            city.textContent = `Cidade: ${company.cidade}`;
-            city.style = "margin-bottom: 0.5rem;";
-            content.appendChild(city);
-
-            const description = document.createElement('p');
-            description.textContent = company.descricao;
-            description.style = "font-size: 0.9rem; color: #555;";
-            content.appendChild(description);
-
-            const button = document.createElement('button');
-            button.textContent = "Saiba Mais";
-            button.className = "btn btn-primary";
-            button.style = "margin-top: 1rem;";
-            button.onclick = (e) => {
-                e.stopPropagation();
-                window.location.href = `perfil-empresa.html?id=${company.id}`;
-            };
-            content.appendChild(button);
-
-            card.appendChild(content);
-
-            return card;
-        }
-
-        function renderCompanies(companies) {
-            const container = document.getElementById('companiesList');
-            container.innerHTML = '';
-            if (companies.length === 0) {
-                container.innerHTML = '<p>Nenhuma empresa encontrada.</p>';
-                return;
-            }
-            companies.forEach(company => {
-                container.appendChild(createCompanyCard(company));
-            });
-        }
-
-        function searchCompanies() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            const category = document.getElementById('categoryFilter').value;
-
-            const filtered = companiesData.filter(company => {
-                const matchesName = company.nome.toLowerCase().includes(searchTerm);
-                const matchesCategory = category === '' || company.categoria === category;
-                return matchesName && matchesCategory;
-            });
-
-            renderCompanies(filtered);
-        }
-
-        // Inicializar lista completa
-        document.addEventListener('DOMContentLoaded', () => {
-            renderCompanies(companiesData);
-        });
-    </script>
+    <script src="js/script.js"></script>
 </body>
 </html>

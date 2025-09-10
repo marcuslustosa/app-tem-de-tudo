@@ -1,59 +1,76 @@
-const QRCode = require('qrcode');
-const { Company } = require('../models');
+const { QRCode, Company } = require('../models');
+const QRCodeLib = require('qrcode');
 
-// Gerar QR Code estático para empresa
-const generateCompanyQRCode = async (req, res) => {
+// Gerar QR Code para empresa
+const generateQRCode = async (req, res) => {
     try {
-        const { empresa_id } = req.body;
+        const { empresa_id } = req.params;
+        const { tipo, valor_fixo, desconto_percentual, pontos_bonus, data_expiracao } = req.body;
 
-        // Verificar se empresa existe e está ativa
-        const company = await Company.findByPk(empresa_id);
-        if (!company || company.status !== 'ativo') {
+        // Verificar se empresa existe e pertence ao usuário logado
+        const empresa = await Company.findByPk(empresa_id);
+        if (!empresa) {
             return res.status(404).json({
                 success: false,
-                message: 'Empresa não encontrada ou inativa'
+                message: 'Empresa não encontrada'
             });
         }
 
-        // Dados para o QR Code
-        const qrData = JSON.stringify({
-            type: 'company_qr',
-            company_id: company.id,
-            company_name: company.nome,
-            timestamp: new Date().toISOString()
-        });
+        // Verificar permissões (empresa própria ou master)
+        if (req.user.tipo !== 'master' && req.user.email !== empresa.email) {
+            return res.status(403).json({
+                success: false,
+                message: 'Acesso negado'
+            });
+        }
+
+        // Gerar código único
+        const qrCodeInstance = new QRCode();
+        const codigo = qrCodeInstance.gerarCodigo();
+
+        // Dados do QR Code
+        const qrData = {
+            codigo,
+            empresa_id: parseInt(empresa_id),
+            tipo: tipo || 'dinamico',
+            timestamp: Date.now()
+        };
+
+        // Adicionar dados específicos do tipo
+        if (tipo === 'estatico' && valor_fixo) {
+            qrData.valor_fixo = parseFloat(valor_fixo);
+        }
+
+        if (desconto_percentual) {
+            qrData.desconto_percentual = parseFloat(desconto_percentual);
+        }
+
+        if (pontos_bonus) {
+            qrData.pontos_bonus = parseInt(pontos_bonus);
+        }
 
         // Gerar QR Code em base64
-        const qrCodeBase64 = await QRCode.toDataURL(qrData, {
-            width: 300,
-            margin: 2,
-            color: {
-                dark: '#667eea', // Cor principal do tema
-                light: '#ffffff'
-            }
-        });
+        const qrCodeImage = await QRCodeLib.toDataURL(JSON.stringify(qrData));
 
-        // Gerar QR Code como buffer para download
-        const qrCodeBuffer = await QRCode.toBuffer(qrData, {
-            width: 400,
-            margin: 3,
-            color: {
-                dark: '#667eea',
-                light: '#ffffff'
-            }
+        // Criar registro no banco
+        const qrCodeRecord = await QRCode.create({
+            empresa_id: parseInt(empresa_id),
+            codigo,
+            tipo: tipo || 'dinamico',
+            valor_fixo: valor_fixo ? parseFloat(valor_fixo) : null,
+            desconto_percentual: desconto_percentual ? parseFloat(desconto_percentual) : null,
+            pontos_bonus: pontos_bonus ? parseInt(pontos_bonus) : 0,
+            data_expiracao: data_expiracao ? new Date(data_expiracao) : null,
+            qr_code_data: JSON.stringify(qrData),
+            qr_code_imagem: qrCodeImage
         });
 
         res.json({
             success: true,
             message: 'QR Code gerado com sucesso',
             data: {
-                company: {
-                    id: company.id,
-                    nome: company.nome
-                },
-                qr_code_base64: qrCodeBase64,
-                qr_code_buffer: qrCodeBuffer.toString('base64'),
-                download_url: `data:image/png;base64,${qrCodeBuffer.toString('base64')}`
+                ...qrCodeRecord.toJSON(),
+                qr_code_imagem: qrCodeImage
             }
         });
 
@@ -66,75 +83,46 @@ const generateCompanyQRCode = async (req, res) => {
     }
 };
 
-// Validar QR Code
-const validateQRCode = async (req, res) => {
+// Listar QR Codes da empresa
+const listQRCodes = async (req, res) => {
     try {
-        const { qr_data } = req.body;
+        const { empresa_id } = req.params;
+        const { status, tipo } = req.query;
 
-        if (!qr_data) {
-            return res.status(400).json({
+        // Verificar se empresa existe
+        const empresa = await Company.findByPk(empresa_id);
+        if (!empresa) {
+            return res.status(404).json({
                 success: false,
-                message: 'Dados do QR Code são obrigatórios'
+                message: 'Empresa não encontrada'
             });
         }
 
-        // Parse dos dados do QR Code
-        let qrData;
-        try {
-            qrData = JSON.parse(qr_data);
-        } catch (parseError) {
-            return res.status(400).json({
+        // Verificar permissões
+        if (req.user.tipo !== 'master' && req.user.email !== empresa.email) {
+            return res.status(403).json({
                 success: false,
-                message: 'QR Code inválido'
+                message: 'Acesso negado'
             });
         }
 
-        // Verificar tipo de QR Code
-        if (qrData.type === 'company_qr') {
-            // QR Code de empresa
-            const company = await Company.findByPk(qrData.company_id);
-            
-            if (!company || company.status !== 'ativo') {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Empresa não encontrada ou inativa'
-                });
-            }
+        // Buscar QR Codes
+        const where = { empresa_id: parseInt(empresa_id) };
+        if (status) where.status = status;
+        if (tipo) where.tipo = tipo;
 
-            res.json({
-                success: true,
-                message: 'QR Code válido',
-                data: {
-                    type: 'company',
-                    company: {
-                        id: company.id,
-                        nome: company.nome,
-                        categoria: company.categoria,
-                        endereco: company.endereco
-                    }
-                }
-            });
+        const qrCodes = await QRCode.findAll({
+            where,
+            order: [['data_criacao', 'DESC']]
+        });
 
-        } else if (qrData.type === 'transaction_qr') {
-            // QR Code de transação (já tratado no transactionController)
-            res.json({
-                success: true,
-                message: 'QR Code de transação',
-                data: {
-                    type: 'transaction',
-                    transaction_id: qrData.transaction_id
-                }
-            });
-
-        } else {
-            return res.status(400).json({
-                success: false,
-                message: 'Tipo de QR Code não reconhecido'
-            });
-        }
+        res.json({
+            success: true,
+            data: qrCodes
+        });
 
     } catch (error) {
-        console.error('Erro ao validar QR Code:', error);
+        console.error('Erro ao listar QR Codes:', error);
         res.status(500).json({
             success: false,
             message: 'Erro interno do servidor'
@@ -142,44 +130,90 @@ const validateQRCode = async (req, res) => {
     }
 };
 
-// Download QR Code
-const downloadQRCode = async (req, res) => {
+// Desativar QR Code
+const deactivateQRCode = async (req, res) => {
     try {
-        const { empresa_id } = req.params;
+        const { id } = req.params;
 
-        const company = await Company.findByPk(empresa_id);
-        if (!company || company.status !== 'ativo') {
+        const qrCode = await QRCode.findByPk(id);
+        if (!qrCode) {
             return res.status(404).json({
                 success: false,
-                message: 'Empresa não encontrada ou inativa'
+                message: 'QR Code não encontrado'
             });
         }
 
-        const qrData = JSON.stringify({
-            type: 'company_qr',
-            company_id: company.id,
-            company_name: company.nome
+        // Verificar permissões
+        const empresa = await Company.findByPk(qrCode.empresa_id);
+        if (req.user.tipo !== 'master' && req.user.email !== empresa.email) {
+            return res.status(403).json({
+                success: false,
+                message: 'Acesso negado'
+            });
+        }
+
+        await qrCode.desativar();
+
+        res.json({
+            success: true,
+            message: 'QR Code desativado com sucesso'
         });
 
-        const qrCodeBuffer = await QRCode.toBuffer(qrData, {
-            width: 400,
-            margin: 3,
-            color: {
-                dark: '#667eea',
-                light: '#ffffff'
+    } catch (error) {
+        console.error('Erro ao desativar QR Code:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro interno do servidor'
+        });
+    }
+};
+
+// Processar leitura de QR Code (para usuários)
+const processQRCode = async (req, res) => {
+    try {
+        const { codigo } = req.body;
+
+        // Buscar QR Code
+        const qrCode = await QRCode.findOne({
+            where: { codigo, status: 'ativo' },
+            include: [{ model: Company, as: 'empresa' }]
+        });
+
+        if (!qrCode) {
+            return res.status(404).json({
+                success: false,
+                message: 'QR Code inválido ou expirado'
+            });
+        }
+
+        // Verificar expiração
+        if (qrCode.estaExpirado()) {
+            await qrCode.update({ status: 'expirado' });
+            return res.status(400).json({
+                success: false,
+                message: 'QR Code expirado'
+            });
+        }
+
+        // Incrementar uso
+        await qrCode.incrementarUso();
+
+        // Retornar dados do QR Code para processamento no frontend
+        res.json({
+            success: true,
+            data: {
+                qr_code: qrCode,
+                empresa: qrCode.empresa,
+                beneficios: {
+                    desconto_percentual: qrCode.desconto_percentual,
+                    pontos_bonus: qrCode.pontos_bonus,
+                    valor_fixo: qrCode.valor_fixo
+                }
             }
         });
 
-        res.set({
-            'Content-Type': 'image/png',
-            'Content-Disposition': `attachment; filename="qr-code-${company.nome}.png"`,
-            'Content-Length': qrCodeBuffer.length
-        });
-
-        res.send(qrCodeBuffer);
-
     } catch (error) {
-        console.error('Erro ao baixar QR Code:', error);
+        console.error('Erro ao processar QR Code:', error);
         res.status(500).json({
             success: false,
             message: 'Erro interno do servidor'
@@ -188,7 +222,8 @@ const downloadQRCode = async (req, res) => {
 };
 
 module.exports = {
-    generateCompanyQRCode,
-    validateQRCode,
-    downloadQRCode
+    generateQRCode,
+    listQRCodes,
+    deactivateQRCode,
+    processQRCode
 };

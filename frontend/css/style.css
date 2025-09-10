@@ -299,6 +299,36 @@ body {
     margin-top: 3rem;
 }
 
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+/* Filter Groups */
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.filter-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #FFD700;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.filter-group label {
+    cursor: pointer;
+    user-select: none;
+}
+
 /* Cards */
 .card {
     background: rgba(255, 255, 255, 0.05);
@@ -479,6 +509,34 @@ body {
     .section {
         padding: 3rem 0;
     }
+}
+
+/* Favorite Button */
+.btn-favorite {
+    width: 40px;
+    height: 40px;
+    padding: 0.25rem;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid #FFD700;
+    color: #FFD700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.btn-favorite:hover {
+    background: #FFD700;
+    color: #333;
+    transform: scale(1.1);
+}
+
+.btn-favorite i {
+    font-size: 14px;
+    line-height: 1;
 }
 
 /* Animations */

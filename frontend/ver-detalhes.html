@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tem de Tudo - Ver Detalhes</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body>
+    <!-- Header -->
+<header class="header" style="position: sticky; top: 0; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1000;">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem;">
+        <div class="logo" style="flex: 1;">
+            <a href="index.html">
+                <img src="assets/logo.png.png" alt="Tem de Tudo Logo" style="height: 200px; width: 200px;">
+            </a>
+        </div>
+        <nav class="nav" style="flex: 2; display: flex; justify-content: center; gap: 2rem; font-weight: 600; font-size: 16px;">
+            <a href="index.html" style="color: #333; text-decoration: none;">Início</a>
+            <a href="sobre.html" style="color: #333; text-decoration: none;">Sobre</a>
+            <a href="servicos.html" style="color: #333; text-decoration: none;">Serviços</a>
+            <a href="catalogo.html" style="color: #333; text-decoration: none;">Empresas</a>
+            <a href="contato.html" style="color: #333; text-decoration: none;">Contato</a>
+        </nav>
+        <div class="header-buttons" style="flex: 1; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="login.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Login</a>
+            <a href="cadastro-usuario.html" class="btn" style="background-color: #FFD700; color: #000; padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color 0.3s;">Cadastre-se</a>
+        </div>
+    </div>
+</header>
+
+<style>
+.header-buttons a:hover {
+    background-color: #e6c200 !important;
+}
+</style>
+
+    <main class="main">
+        <section class="section">
+            <div class="container">
+                <h2>Detalhes da Empresa</h2>
+                <div id="companyDetails" style="margin-top: 1rem;">
+                    <!-- Conteúdo dos detalhes será carregado aqui via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <div w3-include-html="includes/footer.html"></div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Função para carregar detalhes da empresa via API
+        async function loadCompanyDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const companyId = urlParams.get('id');
+            if (!companyId) {
+                document.getElementById('companyDetails').innerHTML = '<p>ID da empresa não fornecido.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/companies/${companyId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const company = data.data;
+                    document.getElementById('companyDetails').innerHTML = `
+                        <div class="company-detail-card">
+                            <h3>${company.nome}</h3>
+                            <div class="company-info">
+                                <p><strong>Categoria:</strong> ${company.categoria}</p>
+                                <p><strong>Endereço:</strong> ${company.endereco}, ${company.cidade} - ${company.estado}</p>
+                                <p><strong>Telefone:</strong> ${company.telefone}</p>
+                                <p><strong>Email:</strong> ${company.email}</p>
+                                <p><strong>Site:</strong> ${company.site || 'Não informado'}</p>
+                                <p><strong>Instagram:</strong> ${company.instagram || 'Não informado'}</p>
+                                <p><strong>Facebook:</strong> ${company.facebook || 'Não informado'}</p>
+                                <p><strong>Descrição:</strong> ${company.descricao || 'Sem descrição disponível.'}</p>
+                                <p><strong>Status:</strong> ${company.status}</p>
+                                ${company.estatisticas ? `
+                                    <p><strong>Total de Vendas:</strong> ${company.estatisticas.total_vendas || 0}</p>
+                                    <p><strong>Valor Total:</strong> R$ ${company.estatisticas.total_valor || 0}</p>
+                                    <p><strong>Média por Venda:</strong> R$ ${company.estatisticas.media_valor || 0}</p>
+                                ` : ''}
+                            </div>
+                            <div style="margin-top: 2rem;">
+                                <button onclick="window.history.back()" class="btn">Voltar ao Catálogo</button>
+                                <button onclick="alert('Funcionalidade de contato em desenvolvimento')" class="btn btn-secondary" style="margin-left: 1rem;">Entrar em Contato</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('companyDetails').innerHTML = `<p>Erro: ${data.message}</p>`;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar detalhes da empresa:', error);
+                document.getElementById('companyDetails').innerHTML = '<p>Erro ao carregar detalhes da empresa. Verifique se o servidor está rodando.</p>';
+            }
+        }
+
+        window.onload = loadCompanyDetails;
+    </script>
+</body>
+</html>
