@@ -8,6 +8,7 @@ dotenv.config();
 const sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: path.join(__dirname, '../../database.sqlite'),
+    dialectModule: require('better-sqlite3'),
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
     pool: {
         max: 10,
